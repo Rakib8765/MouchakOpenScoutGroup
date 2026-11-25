@@ -1,0 +1,238 @@
+@import url("https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700;12..96,800&family=Hind+Siliguri:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap");
+@layer theme, base, clerk, components, utilities;
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@plugin "@tailwindcss/typography";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: hsl(var(--background));
+  --color-foreground: hsl(var(--foreground));
+  --color-border: hsl(var(--border));
+  --color-input: hsl(var(--input));
+  --color-ring: hsl(var(--ring));
+
+  --color-card: hsl(var(--card));
+  --color-card-foreground: hsl(var(--card-foreground));
+  --color-card-border: hsl(var(--card-border));
+
+  --color-popover: hsl(var(--popover));
+  --color-popover-foreground: hsl(var(--popover-foreground));
+  --color-popover-border: hsl(var(--popover-border));
+
+  --color-primary: hsl(var(--primary));
+  --color-primary-foreground: hsl(var(--primary-foreground));
+  --color-primary-border: var(--primary-border);
+
+  --color-secondary: hsl(var(--secondary));
+  --color-secondary-foreground: hsl(var(--secondary-foreground));
+  --color-secondary-border: var(--secondary-border);
+
+  --color-muted: hsl(var(--muted));
+  --color-muted-foreground: hsl(var(--muted-foreground));
+  --color-muted-border: var(--muted-border);
+
+  --color-accent: hsl(var(--accent));
+  --color-accent-foreground: hsl(var(--accent-foreground));
+  --color-accent-border: var(--accent-border);
+
+  --color-destructive: hsl(var(--destructive));
+  --color-destructive-foreground: hsl(var(--destructive-foreground));
+  --color-destructive-border: var(--destructive-border);
+
+  --color-chart-1: hsl(var(--chart-1));
+  --color-chart-2: hsl(var(--chart-2));
+  --color-chart-3: hsl(var(--chart-3));
+  --color-chart-4: hsl(var(--chart-4));
+  --color-chart-5: hsl(var(--chart-5));
+
+  --color-sidebar: hsl(var(--sidebar));
+  --color-sidebar-foreground: hsl(var(--sidebar-foreground));
+  --color-sidebar-border: hsl(var(--sidebar-border));
+  --color-sidebar-primary: hsl(var(--sidebar-primary));
+  --color-sidebar-primary-foreground: hsl(var(--sidebar-primary-foreground));
+  --color-sidebar-primary-border: var(--sidebar-primary-border);
+  --color-sidebar-accent: hsl(var(--sidebar-accent));
+  --color-sidebar-accent-foreground: hsl(var(--sidebar-accent-foreground));
+  --color-sidebar-accent-border: var(--sidebar-accent-border);
+  --color-sidebar-ring: hsl(var(--sidebar-ring));
+
+  --color-forest: #071a12;
+  --color-forest-2: #0c2a1c;
+  --color-paper: #f7f9f4;
+  --color-scout: #087a43;
+  --color-signal: #e5f500;
+  --font-sans: var(--app-font-sans);
+  --font-serif: var(--app-font-serif);
+  --font-mono: var(--app-font-mono);
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+:root {
+  --button-outline: rgba(0,0,0,.1); --badge-outline: rgba(0,0,0,.05);
+  --opaque-button-border-intensity: -8; --elevate-1: rgba(0,0,0,.03); --elevate-2: rgba(0,0,0,.08);
+  --background:84 29% 96%;--foreground:154 58% 7%;--border:120 14% 84%;--card:84 30% 99%;--card-foreground:154 58% 7%;--card-border:120 14% 86%;--sidebar:154 58% 6%;--sidebar-foreground:84 29% 92%;--sidebar-border:154 30% 14%;--sidebar-primary:64 100% 48%;--sidebar-primary-foreground:154 58% 7%;--sidebar-accent:154 40% 11%;--sidebar-accent-foreground:84 29% 96%;--sidebar-ring:64 100% 48%;--popover:84 30% 99%;--popover-foreground:154 58% 7%;--popover-border:120 14% 84%;--primary:151 88% 26%;--primary-foreground:84 29% 97%;--secondary:64 100% 48%;--secondary-foreground:154 58% 7%;--muted:90 20% 91%;--muted-foreground:154 14% 34%;--accent:64 100% 48%;--accent-foreground:154 58% 7%;--destructive:4 72% 46%;--destructive-foreground:84 29% 97%;--input:120 14% 80%;--ring:151 88% 26%;--chart-1:151 88% 26%;--chart-2:64 100% 48%;--chart-3:154 58% 12%;--chart-4:151 50% 45%;--chart-5:64 70% 35%;
+  --app-font-sans: "Hind Siliguri", "Bricolage Grotesque", sans-serif;
+  --app-font-serif: "Bricolage Grotesque", sans-serif;
+  --app-font-mono: "JetBrains Mono", monospace;
+  --radius: .75rem;
+  --primary-border: hsl(var(--primary)); --secondary-border: hsl(var(--secondary)); --muted-border: hsl(var(--muted)); --accent-border: hsl(var(--accent)); --destructive-border: hsl(var(--destructive)); --sidebar-primary-border: hsl(var(--sidebar-primary)); --sidebar-accent-border: hsl(var(--sidebar-accent));
+}
+.dark {
+  --button-outline: rgba(255,255,255,.1); --badge-outline: rgba(255,255,255,.05);
+  --opaque-button-border-intensity: 9; --elevate-1: rgba(255,255,255,.04); --elevate-2: rgba(255,255,255,.09);
+  --background:154 58% 5%;--foreground:84 29% 94%;--border:154 30% 15%;--card:154 48% 8%;--card-foreground:84 29% 94%;--card-border:154 30% 15%;--sidebar:154 60% 4%;--sidebar-foreground:84 29% 92%;--sidebar-border:154 30% 14%;--sidebar-primary:64 100% 48%;--sidebar-primary-foreground:154 58% 7%;--sidebar-accent:154 40% 11%;--sidebar-accent-foreground:84 29% 96%;--sidebar-ring:64 100% 48%;--popover:154 48% 8%;--popover-foreground:84 29% 94%;--popover-border:154 30% 17%;--primary:151 75% 36%;--primary-foreground:84 29% 97%;--secondary:64 100% 48%;--secondary-foreground:154 58% 7%;--muted:154 35% 11%;--muted-foreground:84 10% 64%;--accent:64 100% 48%;--accent-foreground:154 58% 7%;--destructive:4 72% 46%;--destructive-foreground:84 29% 97%;--input:154 30% 22%;--ring:64 100% 48%;--chart-1:151 88% 26%;--chart-2:64 100% 48%;--chart-3:154 58% 12%;--chart-4:151 50% 45%;--chart-5:64 70% 35%;
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply font-sans antialiased bg-background text-foreground;
+  }
+}
+
+/**
+ * Using the elevate system.
+ * Automatic contrast adjustment.
+ *
+ * <element className="hover-elevate" />
+ * <element className="active-elevate-2" />
+ *
+ * // Using the tailwind utility when a data attribute is "on"
+ * <element className="toggle-elevate data-[state=on]:toggle-elevated" />
+ * // Or manually controlling the toggle state
+ * <element className="toggle-elevate toggle-elevated" />
+ *
+ * Elevation systems have to handle many states.
+ * - not-hovered, vs. hovered vs. active  (three mutually exclusive states)
+ * - toggled or not
+ * - focused or not (this is not handled with these utilities)
+ *
+ * Even without handling focused or not, this is six possible combinations that
+ * need to be distinguished from eachother visually.
+ */
+@layer utilities {
+  /* Hide ugly search cancel button in Chrome until we can style it properly */
+  input[type='search']::-webkit-search-cancel-button {
+    @apply hidden;
+  }
+
+  /* Placeholder styling for contentEditable div */
+  [contenteditable][data-placeholder]:empty::before {
+    content: attr(data-placeholder);
+    color: hsl(var(--muted-foreground));
+    pointer-events: none;
+  }
+
+  /* .no-default-hover-elevate/no-default-active-elevate is an escape hatch so consumers of
+   * buttons/badges can remove the automatic brightness adjustment on interactions
+   * and program their own. */
+  .no-default-hover-elevate {
+  }
+
+  .no-default-active-elevate {
+  }
+
+  /**
+   * Toggleable backgrounds go behind the content. Hoverable/active goes on top.
+   * This way they can stack/compound. Both will overlap the parent's borders!
+   * So borders will be automatically adjusted both on toggle, and hover/active,
+   * and they will be compounded.
+   */
+  .toggle-elevate::before,
+  .toggle-elevate-2::before {
+    content: '';
+    pointer-events: none;
+    position: absolute;
+    inset: 0px;
+    /*border-radius: inherit;   match rounded corners */
+    border-radius: inherit;
+    z-index: -1;
+    /* sits behind content but above backdrop */
+  }
+
+  .toggle-elevate.toggle-elevated::before {
+    background-color: var(--elevate-2);
+  }
+
+  /* If there's a 1px border, adjust the inset so that it covers that parent's border */
+  .border.toggle-elevate::before {
+    inset: -1px;
+  }
+
+  /* Does not work on elements with overflow:hidden! */
+  .hover-elevate:not(.no-default-hover-elevate),
+  .active-elevate:not(.no-default-active-elevate),
+  .hover-elevate-2:not(.no-default-hover-elevate),
+  .active-elevate-2:not(.no-default-active-elevate) {
+    position: relative;
+    z-index: 0;
+  }
+
+  .hover-elevate:not(.no-default-hover-elevate)::after,
+  .active-elevate:not(.no-default-active-elevate)::after,
+  .hover-elevate-2:not(.no-default-hover-elevate)::after,
+  .active-elevate-2:not(.no-default-active-elevate)::after {
+    content: '';
+    pointer-events: none;
+    position: absolute;
+    inset: 0px;
+    /*border-radius: inherit;   match rounded corners */
+    border-radius: inherit;
+    z-index: 999;
+    /* sits in front of content */
+  }
+
+  .hover-elevate:hover:not(.no-default-hover-elevate)::after,
+  .active-elevate:active:not(.no-default-active-elevate)::after {
+    background-color: var(--elevate-1);
+  }
+
+  .hover-elevate-2:hover:not(.no-default-hover-elevate)::after,
+  .active-elevate-2:active:not(.no-default-active-elevate)::after {
+    background-color: var(--elevate-2);
+  }
+
+  /* If there's a 1px border, adjust the inset so that it covers that parent's border */
+  .border.hover-elevate:not(.no-hover-interaction-elevate)::after,
+  .border.active-elevate:not(.no-active-interaction-elevate)::after,
+  .border.hover-elevate-2:not(.no-hover-interaction-elevate)::after,
+  .border.active-elevate-2:not(.no-active-interaction-elevate)::after,
+  .border.hover-elevate:not(.no-hover-interaction-elevate)::after {
+    inset: -1px;
+  }
+}
+
+html { scroll-behavior: smooth; }
+body { font-feature-settings: "ss01"; }
+.font-display { font-family: "Bricolage Grotesque", "Hind Siliguri", sans-serif; letter-spacing: -.03em; }
+html[lang=bn] .font-display { font-family: "Hind Siliguri", sans-serif; letter-spacing: -.01em; }
+.tri-pattern{background-image:linear-gradient(60deg,#0000 48%,currentColor 49% 51%,#0000 52%),linear-gradient(-60deg,#0000 48%,currentColor 49% 51%,#0000 52%);background-size:28px 48px}
+.topo path{stroke-dasharray:1200;animation:4s ease-out both mo-draw}
+.grain:after{content:"";pointer-events:none;z-index:60;opacity:.05;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");position:fixed;inset:0}
+.shine{position:relative;overflow:hidden}
+.shine:before{content:"";pointer-events:none;background:linear-gradient(90deg,#0000,#ffffff59,#0000);width:40%;animation:5s ease-in-out infinite mo-shine;position:absolute;inset:0}
+.anim-sway{transform-origin:50% 20%;animation:7s ease-in-out infinite mo-sway}
+.anim-float{animation:6s ease-in-out infinite mo-float}
+.anim-spin{animation:60s linear infinite mo-spin}
+.anim-spin-rev{animation:90s linear infinite reverse mo-spin}
+.anim-marquee{animation:40s linear infinite mo-marquee}
+.link-underline{background-image:linear-gradient(currentColor,currentColor);background-position:0 100%;background-repeat:no-repeat;background-size:0% 2px;transition:background-size .35s}
+.link-underline:hover{background-size:100% 2px}
+.scrollbar-none{scrollbar-width:none}.scrollbar-none::-webkit-scrollbar{display:none}
+@keyframes mo-float{0%,to{transform:translateY(0)}50%{transform:translateY(-10px)}}
+@keyframes mo-spin{to{transform:rotate(360deg)}}
+@keyframes mo-sway{0%,to{transform:rotate(-2deg)}50%{transform:rotate(2deg)}}
+@keyframes mo-marquee{to{transform:translate(-50%)}}
+@keyframes mo-shine{0%{transform:translate(-120%) skew(-20deg)}60%,to{transform:translate(220%) skew(-20deg)}}
+@keyframes mo-draw{0%{stroke-dashoffset:1200px}to{stroke-dashoffset:0}}
+@media (prefers-reduced-motion: reduce){.anim-sway,.anim-float,.anim-spin,.anim-spin-rev,.anim-marquee,.shine:before,.topo path{animation:none}}
+.cl-formFieldInput::placeholder{color:hsl(var(--muted-foreground));opacity:1}

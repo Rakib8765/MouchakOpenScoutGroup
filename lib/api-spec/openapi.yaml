@@ -11,6 +11,222 @@ tags:
   - name: health
     description: Health operations
 paths:
+  /site:
+    get:
+      operationId: getSite
+      responses:
+        "200":
+          description: Published website content
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SiteContent" }
+  /contact:
+    post:
+      operationId: submitContact
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ContactInput" }
+      responses:
+        "201":
+          description: Saved submission and email delivery status
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SubmissionResult" }
+  /applications:
+    post:
+      operationId: submitApplication
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ApplicationInput" }
+      responses:
+        "201":
+          description: Saved application and email delivery status
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SubmissionResult" }
+  /admin/session:
+    get:
+      operationId: getAdminSession
+      responses:
+        "200":
+          description: Administrator access state
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminSession" }
+  /admin/site:
+    get:
+      operationId: getAdminSite
+      responses:
+        "200":
+          description: All content including drafts
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SiteContent" }
+  /admin/summary:
+    get:
+      operationId: getAdminSummary
+      responses:
+        "200":
+          description: Content and inbox totals
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminSummary" }
+  /admin/settings:
+    put:
+      operationId: updateSettings
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/SiteSettings" }
+      responses:
+        "200":
+          description: Saved website settings
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SiteSettings" }
+  /admin/records:
+    post:
+      operationId: createRecord
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/RecordInput" }
+      responses:
+        "201":
+          description: Created record
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ContentRecord" }
+  /admin/records/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: { type: string }
+    put:
+      operationId: updateRecord
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/RecordInput" }
+      responses:
+        "200":
+          description: Saved record
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ContentRecord" }
+    delete:
+      operationId: deleteRecord
+      responses:
+        "204":
+          description: Deleted record
+  /admin/inbox:
+    get:
+      operationId: getInbox
+      responses:
+        "200":
+          description: Join and Contact inbox
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/InboxEntry" }
+  /admin/inbox/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: { type: string }
+    patch:
+      operationId: updateInboxEntry
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/InboxUpdate" }
+      responses:
+        "200":
+          description: Saved inbox status
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/InboxEntry" }
+  /admin/inbox/{id}/retry-email:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: { type: string }
+    post:
+      operationId: retryInboxEmail
+      responses:
+        "200":
+          description: Email delivery status
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/InboxEntry" }
+  /storage/uploads/request-url:
+    post:
+      operationId: requestUploadUrl
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/UploadUrlRequest" }
+      responses:
+        "200":
+          description: Direct upload parameters
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/UploadUrlResponse" }
+  /storage/uploads/complete:
+    post:
+      operationId: completeUpload
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/UploadCompletion" }
+      responses:
+        "200":
+          description: Verified persistent image URL
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/StoredImage" }
+  /storage/objects/{objectPath}:
+    get:
+      operationId: getStorageObject
+      parameters:
+        - name: objectPath
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Persistent image bytes
+          content:
+            image/*:
+              schema: { type: string, format: binary }
+  /storage/public-objects/{filePath}:
+    get:
+      operationId: getPublicObject
+      parameters:
+        - name: filePath
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Public asset
+          content:
+            image/*:
+              schema: { type: string, format: binary }
   /healthz:
     get:
       operationId: healthCheck
@@ -26,6 +242,194 @@ paths:
                 $ref: "#/components/schemas/HealthStatus"
 components:
   schemas:
+    LocalizedText:
+      type: object
+      required: [en, bn]
+      properties:
+        en: { type: string }
+        bn: { type: string }
+    RecordKind:
+      type: string
+      enum: [about, leadership, sections, cub, scout, rover, activities, gallery, awards, notices, learning]
+    MediaItem:
+      type: object
+      required: [url, type, title, description]
+      properties:
+        url: { type: string, maxLength: 2048 }
+        type: { type: string, enum: [image, video, pdf] }
+        title: { $ref: "#/components/schemas/LocalizedText" }
+        description: { $ref: "#/components/schemas/LocalizedText" }
+    RecordInput:
+      type: object
+      required: [kind, title, description, subtitle, details, published, sortOrder, media]
+      properties:
+        kind: { $ref: "#/components/schemas/RecordKind" }
+        title: { $ref: "#/components/schemas/LocalizedText" }
+        description: { $ref: "#/components/schemas/LocalizedText" }
+        subtitle: { $ref: "#/components/schemas/LocalizedText" }
+        details: { $ref: "#/components/schemas/LocalizedText" }
+        category: { type: string }
+        slug: { type: string }
+        date: { type: string }
+        location: { type: string }
+        tenure: { type: string }
+        ageRange: { type: string }
+        published: { type: boolean }
+        sortOrder: { type: integer }
+        media:
+          type: array
+          items: { $ref: "#/components/schemas/MediaItem" }
+    ContentRecord:
+      allOf:
+        - $ref: "#/components/schemas/RecordInput"
+        - type: object
+          required: [id, createdAt]
+          properties:
+            id: { type: string }
+            createdAt: { type: string }
+    NavigationItem:
+      type: object
+      required: [path, label]
+      properties:
+        path: { type: string }
+        label: { $ref: "#/components/schemas/LocalizedText" }
+    SiteStats:
+      type: object
+      required: [activeScouts, camps, serviceEvents, achievements]
+      properties:
+        activeScouts: { type: integer, minimum: 0 }
+        camps: { type: integer, minimum: 0 }
+        serviceEvents: { type: integer, minimum: 0 }
+        achievements: { type: integer, minimum: 0 }
+    SiteSettings:
+      type: object
+      required: [name, address, email, logo, creditLabel, creditName, creditLink, showCredit, heroTitle, heroDescription, heroImage, defaultTheme, stats, navigation, sectionOrder, socialLinks]
+      properties:
+        name: { $ref: "#/components/schemas/LocalizedText" }
+        address: { $ref: "#/components/schemas/LocalizedText" }
+        email: { type: string, format: email }
+        logo: { type: string }
+        creditLabel: { $ref: "#/components/schemas/LocalizedText" }
+        creditName: { type: string }
+        creditLink: { type: string }
+        showCredit: { type: boolean }
+        heroTitle: { $ref: "#/components/schemas/LocalizedText" }
+        heroDescription: { $ref: "#/components/schemas/LocalizedText" }
+        heroImage: { type: string }
+        defaultTheme: { type: string, enum: [light, dark] }
+        stats: { $ref: "#/components/schemas/SiteStats" }
+        navigation:
+          type: array
+          items: { $ref: "#/components/schemas/NavigationItem" }
+        sectionOrder:
+          type: array
+          items: { type: string }
+        socialLinks:
+          type: object
+          additionalProperties: { type: string }
+    SiteContent:
+      type: object
+      required: [settings, records]
+      properties:
+        settings: { $ref: "#/components/schemas/SiteSettings" }
+        records:
+          type: array
+          items: { $ref: "#/components/schemas/ContentRecord" }
+    ContactInput:
+      type: object
+      required: [name, email, phone, subject, message]
+      properties:
+        name: { type: string, minLength: 2, maxLength: 150 }
+        email: { type: string, format: email, maxLength: 254 }
+        phone: { type: string, maxLength: 40 }
+        subject: { type: string, minLength: 2, maxLength: 200 }
+        message: { type: string, minLength: 5, maxLength: 10000 }
+        website: { type: string, maxLength: 0 }
+        requestId: { type: string, format: uuid }
+    ApplicationInput:
+      type: object
+      required: [section, name, age, phone, email, address, message]
+      properties:
+        section: { type: string, enum: [cub, scout, rover] }
+        name: { type: string, minLength: 2, maxLength: 150 }
+        age: { type: integer, minimum: 6, maximum: 25 }
+        phone: { type: string, minLength: 5, maxLength: 40 }
+        email: { type: string, format: email, maxLength: 254 }
+        address: { type: string, minLength: 3, maxLength: 1000 }
+        message: { type: string, maxLength: 10000 }
+        website: { type: string, maxLength: 0 }
+        requestId: { type: string, format: uuid }
+    SubmissionResult:
+      type: object
+      required: [id, saved, emailSent, message]
+      properties:
+        id: { type: string }
+        saved: { type: boolean }
+        emailSent: { type: boolean }
+        message: { type: string }
+    AdminSession:
+      type: object
+      required: [authenticated, isAdmin]
+      properties:
+        authenticated: { type: boolean }
+        isAdmin: { type: boolean }
+        name: { type: string }
+    AdminSummary:
+      type: object
+      required: [records, published, submissions, unread, failedEmails, storageReady]
+      properties:
+        records: { type: integer }
+        published: { type: integer }
+        submissions: { type: integer }
+        unread: { type: integer }
+        failedEmails: { type: integer }
+        storageReady: { type: boolean }
+    InboxEntry:
+      type: object
+      required: [id, type, name, email, phone, message, status, emailStatus, createdAt]
+      properties:
+        id: { type: string }
+        type: { type: string, enum: [join, contact] }
+        name: { type: string }
+        email: { type: string }
+        phone: { type: string }
+        subject: { type: string }
+        section: { type: string }
+        age: { type: integer }
+        address: { type: string }
+        message: { type: string }
+        status: { type: string, enum: [unread, read, archived] }
+        emailStatus: { type: string, enum: [pending, sending, sent, failed, uncertain] }
+        createdAt: { type: string }
+    InboxUpdate:
+      type: object
+      required: [status]
+      properties:
+        status: { type: string, enum: [unread, read, archived] }
+    UploadUrlRequest:
+      type: object
+      required: [name, size, contentType]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 255 }
+        size: { type: integer, minimum: 1, maximum: 10485760 }
+        contentType: { type: string, enum: [image/jpeg, image/png, image/webp, image/gif] }
+    UploadUrlResponse:
+      type: object
+      required: [uploadURL, objectPath]
+      properties:
+        uploadURL: { type: string }
+        objectPath: { type: string }
+    UploadCompletion:
+      type: object
+      required: [objectPath]
+      properties:
+        objectPath: { type: string, pattern: "^/objects/uploads/[a-f0-9-]+$" }
+    StoredImage:
+      type: object
+      required: [objectPath, url]
+      properties:
+        objectPath: { type: string }
+        url: { type: string }
     HealthStatus:
       type: object
       properties:

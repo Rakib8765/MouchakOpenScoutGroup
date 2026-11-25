@@ -1,0 +1,28 @@
+kind = "web"
+previewPath = "/"
+title = "MouchakOpenScout"
+description = "A faithful independent copy of the current Mouchak Open Scout Group website, with bilingual content, secure content administration, persistent image uploads, and a Join and Contact inbox with Gmail notifications."
+version = "1.0.0"
+id = "artifacts/mouchak-open-scout"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 24820
+
+[services.development]
+run = "pnpm --filter @workspace/mouchak-open-scout run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/mouchak-open-scout", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/mouchak-open-scout/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "24820"
+BASE_PATH = "/"
