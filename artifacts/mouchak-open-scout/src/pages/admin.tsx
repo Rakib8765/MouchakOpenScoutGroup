@@ -1,15 +1,14 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode, type FormEvent } from "react";
 import { Link } from "wouter";
-import { useClerk, useUser } from "@clerk/react";
 import { useQueryClient } from "@tanstack/react-query";
 import {
   ArrowDown, ArrowUp, Archive, BookOpen, Camera, CheckCircle2, Compass, Eye, EyeOff, FileText, GalleryHorizontal, ImagePlus, Inbox,
-  LayoutDashboard, Loader2, LogOut, Mail, Medal, Megaphone, Pencil, Plus, RotateCw, Search, Settings2, ShieldAlert, Trash2, Trophy,
+  KeyRound, LayoutDashboard, Loader2, LogOut, Mail, Medal, Megaphone, Pencil, Plus, RotateCw, Search, Settings2, ShieldAlert, Trash2, Trophy,
   Upload, Users, X,
 } from "lucide-react";
 import {
-  getGetAdminSessionQueryKey, getGetAdminSiteQueryKey, getGetAdminSummaryQueryKey, getGetInboxQueryKey, getGetSiteQueryKey,
-  useCompleteUpload, useCreateRecord, useDeleteRecord, useGetAdminSession, useGetAdminSite, useGetAdminSummary, useGetInbox,
+  getGetAdminSiteQueryKey, getGetAdminSummaryQueryKey, getGetInboxQueryKey, getGetSiteQueryKey,
+  getGetAdminSessionQueryKey, useGetAdminSession, useCompleteUpload, useCreateRecord, useDeleteRecord, useGetAdminSite, useGetAdminSummary, useGetInbox,
   useRequestUploadUrl, useRetryInboxEmail, useUpdateInboxEntry, useUpdateRecord, useUpdateSettings,
   type ContentRecord, type InboxEntry, type LocalizedText, type MediaItem, type RecordInput, type RecordKind, type SiteSettings,
 } from "@workspace/api-client-react";
@@ -21,6 +20,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
+import { changeAdminCode, getAdminToken, requestAdminCodeSession, setAdminToken } from "@/lib/admin-session";
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, "");
 const inp = "w-full rounded-xl border bg-background px-3.5 py-2.5 text-sm outline-none transition focus:border-scout focus:ring-4 focus:ring-scout/15";
@@ -28,7 +28,7 @@ const emptyText = (): LocalizedText => ({ en: "", bn: "" });
 const ACCEPT = ["image/jpeg", "image/png", "image/webp", "image/gif"] as const;
 const MAX = 10 * 1024 * 1024;
 
-type Tab = "overview" | "section-cards" | RecordKind | "inbox" | "settings";
+type Tab = "overview" | "section-cards" | RecordKind | "inbox" | "settings" | "admin-code";
 const KINDS: { kind: RecordKind; label: string; icon: typeof Users }[] = [
   { kind: "about", label: "About", icon: BookOpen },
   { kind: "leadership", label: "Leadership", icon: Users },
@@ -735,38 +735,92 @@ function GateScreen({ children }: { children: ReactNode }) {
 
 export function AdminPage() {
   useSeo("Admin", "Content management for Mouchak Open Scout Group.");
-  const { isLoaded, isSignedIn, user } = useUser();
-  const { signOut } = useClerk();
-  const session = useGetAdminSession({ query: { queryKey: getGetAdminSessionQueryKey(), enabled: !!isSignedIn, retry: false } });
-  if (!isLoaded || (isSignedIn && session.isLoading))
+  const qc = useQueryClient();
+  const [token, setToken] = useState(getAdminToken);
+  const [code, setCode] = useState("");
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const session = useGetAdminSession({
+    query: { queryKey: getGetAdminSessionQueryKey(), enabled: !!token, retry: false, staleTime: 0, refetchOnMount: "always", refetchInterval: token ? 60_000 : false },
+  });
+  const updateSession = (next: string | null) => {
+    setAdminToken(next);
+    qc.clear();
+    setToken(next);
+  };
+  useEffect(() => {
+    if (token && session.data && !session.data.isAdmin) {
+      setAdminToken(null);
+      qc.clear();
+      setToken(null);
+    }
+  }, [token, session.data, qc]);
+  async function enter(event: FormEvent) {
+    event.preventDefault();
+    if (busy) return;
+    setBusy(true);
+    setError("");
+    try {
+      const next = await requestAdminCodeSession(code);
+      setCode("");
+      updateSession(next);
+    } catch (e) {
+      setError(errorText(e));
+    } finally { setBusy(false); }
+  }
+  if (token && session.isLoading)
     return <GateScreen><Loader2 className="mx-auto mt-6 h-6 w-6 animate-spin text-signal" /><p className="mt-3 text-sm text-paper/60">Checking access</p></GateScreen>;
-  if (!isSignedIn)
+  if (!token || session.isError || !session.data?.isAdmin)
     return (
       <GateScreen>
         <h1 className="font-display mt-6 text-3xl font-extrabold">Admin</h1>
-        <p className="mt-2 text-paper/70">Sign in with the connected Gmail account on the admin allowlist to manage the website.</p>
-        <Link href="/sign-in" className="mt-8 inline-flex h-12 items-center justify-center rounded-full bg-signal px-8 font-bold text-forest" data-testid="link-admin-signin">Sign in</Link>
-        <Link href="/" className="mt-4 block text-sm text-paper/60 hover:text-signal" data-testid="link-admin-home">Back to website</Link>
+        <form onSubmit={enter} className="mt-7 space-y-4 text-left" data-testid="form-admin-code">
+          <label htmlFor="admin-access-code" className="block text-sm font-semibold">Access code</label>
+          <input id="admin-access-code" type="password" autoComplete="current-password" required minLength={4} value={code} onChange={(e) => setCode(e.target.value)} disabled={busy} className="w-full rounded-xl border border-paper/20 bg-forest px-4 py-3 text-paper outline-none focus:border-signal focus:ring-2 focus:ring-signal/25" data-testid="input-admin-code" />
+          {(error || session.isError) && <p role="alert" className="text-sm text-red-300">{error || "Unable to check access. Please try entering your code again."}</p>}
+          <button type="submit" disabled={busy} className="inline-flex h-12 w-full items-center justify-center rounded-full bg-signal px-8 font-bold text-forest disabled:opacity-60" data-testid="button-admin-enter">Enter{busy && <Loader2 className="ml-2 h-4 w-4 animate-spin" />}</button>
+        </form>
       </GateScreen>
     );
-  if (session.isError || !session.data?.isAdmin)
-    return (
-      <GateScreen>
-        <ShieldAlert className="mx-auto mt-6 h-8 w-8 text-signal" />
-        <h1 className="font-display mt-3 text-2xl font-extrabold">This account is not an admin</h1>
-        <p className="mt-2 text-sm text-paper/70">
-          You are signed in as <span className="font-semibold text-paper" data-testid="text-signed-in-email">{user?.primaryEmailAddress?.emailAddress}</span>. Admin access is limited to the connected Gmail account on the admin allowlist (this may differ from the group's notification mailbox), and the email must be verified. Sign out and sign in again with that Gmail account.
-        </p>
-        {session.isError && <p className="mt-2 text-xs text-paper/50">{errorText(session.error)}</p>}
-        <button onClick={() => signOut({ redirectUrl: `${base}/sign-in` })} className="mt-8 inline-flex h-12 items-center gap-2 rounded-full bg-signal px-8 font-bold text-forest" data-testid="button-switch-account"><LogOut className="h-4 w-4" />Use another account</button>
-        <Link href="/" className="mt-4 block text-sm text-paper/60 hover:text-signal">Back to website</Link>
-      </GateScreen>
-    );
-  return <AdminShell name={session.data.name || user?.fullName || user?.primaryEmailAddress?.emailAddress || "Admin"} />;
+  return <AdminShell name={session.data.name || "Administrator"} onSignOut={() => updateSession(null)} />;
 }
 
-function AdminShell({ name }: { name: string }) {
-  const { signOut } = useClerk();
+function ChangeAdminCodePanel({ onChanged }: { onChanged: () => void }) {
+  const [current, setCurrent] = useState("");
+  const [next, setNext] = useState("");
+  const [confirm, setConfirm] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const { toast } = useToast();
+  async function submit(event: FormEvent) {
+    event.preventDefault();
+    if (busy) return;
+    setError("");
+    if (next !== confirm) { setError("The new access codes do not match."); return; }
+    if (next === current) { setError("Choose a different access code."); return; }
+    setBusy(true);
+    try {
+      await changeAdminCode(current, next);
+      setCurrent(""); setNext(""); setConfirm("");
+      toast({ title: "Admin code changed", description: "Enter your new access code to continue." });
+      onChanged();
+    } catch (e) { setError(errorText(e)); }
+    finally { setBusy(false); }
+  }
+  return (
+    <Panel title="Change Admin Code" description="Changing the code ends the current session. Enter the new code afterward.">
+      <form onSubmit={submit} className="max-w-md space-y-4" data-testid="form-change-admin-code">
+        <label className="block text-sm font-medium">Current access code<input type="password" autoComplete="current-password" required minLength={4} disabled={busy} value={current} onChange={(e) => setCurrent(e.target.value)} className={cn(inp, "mt-1.5")} data-testid="input-current-admin-code" /></label>
+        <label className="block text-sm font-medium">New access code<input type="password" autoComplete="new-password" required minLength={4} disabled={busy} value={next} onChange={(e) => setNext(e.target.value)} className={cn(inp, "mt-1.5")} data-testid="input-new-admin-code" /></label>
+        <label className="block text-sm font-medium">Confirm new access code<input type="password" autoComplete="new-password" required minLength={4} disabled={busy} value={confirm} onChange={(e) => setConfirm(e.target.value)} className={cn(inp, "mt-1.5")} data-testid="input-confirm-admin-code" /></label>
+        {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+        <Btn type="submit" disabled={busy}>{busy && <Loader2 className="h-4 w-4 animate-spin" />}Change Admin Code</Btn>
+      </form>
+    </Panel>
+  );
+}
+
+function AdminShell({ name, onSignOut }: { name: string; onSignOut: () => void }) {
   const [tab, setTab] = useState<Tab>("overview");
   const site = useGetAdminSite({ query: { queryKey: getGetAdminSiteQueryKey() } });
   const summary = useGetAdminSummary({ query: { queryKey: getGetAdminSummaryQueryKey() } });
@@ -777,6 +831,7 @@ function AdminShell({ name }: { name: string }) {
     ...KINDS.map((k) => ({ id: k.kind as Tab, label: k.label, icon: k.icon })),
     { id: "inbox", label: "Inbox", icon: Inbox, badge: summary.data?.unread },
     { id: "settings", label: "Settings", icon: Settings2 },
+    { id: "admin-code", label: "Change Admin Code", icon: KeyRound },
   ];
   useEffect(() => { window.scrollTo({ top: 0 }); }, [tab]);
   const kindMeta = KINDS.find((k) => k.kind === tab);
@@ -797,13 +852,13 @@ function AdminShell({ name }: { name: string }) {
         </nav>
         <div className="hidden space-y-1 border-t border-paper/10 p-3 lg:block">
           <Link href="/" className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-paper/75 hover:text-signal" data-testid="link-view-site"><Eye className="h-4 w-4" />View website</Link>
-          <button onClick={() => signOut({ redirectUrl: base || "/" })} className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-paper/75 hover:text-signal" data-testid="button-sign-out"><LogOut className="h-4 w-4" />Sign out</button>
+          <button onClick={onSignOut} className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-paper/75 hover:text-signal" data-testid="button-sign-out"><LogOut className="h-4 w-4" />Sign out</button>
         </div>
       </aside>
       <main className="mx-auto w-full max-w-6xl p-5 md:p-8">
         <div className="mb-4 flex justify-end gap-2 lg:hidden">
           <Link href="/" className="rounded-full border px-4 py-2 text-sm">View website</Link>
-          <button onClick={() => signOut({ redirectUrl: base || "/" })} className="rounded-full border px-4 py-2 text-sm" data-testid="button-sign-out-mobile">Sign out</button>
+          <button onClick={onSignOut} className="rounded-full border px-4 py-2 text-sm" data-testid="button-sign-out-mobile">Sign out</button>
         </div>
         {site.isLoading ? (
           <div className="space-y-3">{[0, 1, 2, 3].map((i) => <div key={i} className="h-20 animate-pulse rounded-2xl bg-muted" />)}</div>
@@ -813,6 +868,7 @@ function AdminShell({ name }: { name: string }) {
           : tab === "section-cards" ? <SectionCardsPanel records={records} storageReady={summary.data?.storageReady} />
           : tab === "inbox" ? <InboxPanel />
           : tab === "settings" ? (site.data ? <SettingsPanel settings={site.data.settings} /> : null)
+          : tab === "admin-code" ? <ChangeAdminCodePanel onChanged={onSignOut} />
           : kindMeta ? <RecordsPanel kind={kindMeta.kind} label={kindMeta.label} records={records} /> : null}
       </main>
     </div>

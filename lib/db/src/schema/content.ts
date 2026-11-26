@@ -26,3 +26,13 @@ export const adminAccessTable = pgTable("admin_access", {
 });
 export const insertAdminAccessSchema = createInsertSchema(adminAccessTable);
 export type InsertAdminAccess = z.infer<typeof insertAdminAccessSchema>;
+
+export const adminCodeTable = pgTable("admin_code", {
+  id: text("id").primaryKey(),
+  codeHash: text("code_hash").notNull(),
+  tokenHash: text("token_hash"),
+  tokenExpiresAt: timestamp("token_expires_at", { withTimezone: true }),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+export const insertAdminCodeSchema = createInsertSchema(adminCodeTable);
+export type InsertAdminCode = z.infer<typeof insertAdminCodeSchema>;

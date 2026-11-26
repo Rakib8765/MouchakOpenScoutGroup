@@ -20,4 +20,4 @@ path = "scripts/post-merge.sh"
 timeoutMs = 20000
 
 [objectStorage]
-defaultBucketID = "replit-objstore-4c8ce089-ad55-45c4-8d25-832788b7337a"
+defaultBucketID = "replit-objstore-c4c904b0-4a08-417d-8ba4-813d061e19c4"

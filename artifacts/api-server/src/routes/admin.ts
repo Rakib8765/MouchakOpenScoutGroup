@@ -10,6 +10,7 @@ import {
   UpdateInboxEntryBody, UpdateInboxEntryResponse, RetryInboxEmailParams, RetryInboxEmailResponse,
 } from "@workspace/api-zod";
 import { requireAdmin, getAdminState } from "../lib/admin";
+import { createAdminCodeSession, isAdminCodeSet, isCodeRateLimited, recordCodeAttempt, setAdminCode, verifyAdminCode } from "../lib/adminCode";
 import { isStableAssetUrl, loadSite } from "../lib/content";
 import { deliverInboxEmail } from "../lib/email";
 
@@ -19,10 +20,64 @@ router.get("/admin/session", async (req, res): Promise<void> => {
   res.json(GetAdminSessionResponse.parse(await getAdminState(req)));
 });
 
+router.get("/admin/code-status", async (_req, res): Promise<void> => {
+  res.setHeader("Cache-Control", "no-store");
+  res.json({ codeSet: await isAdminCodeSet() });
+});
+
+router.post("/admin/code-session", async (req, res): Promise<void> => {
+  res.setHeader("Cache-Control", "no-store");
+  const key = req.ip ?? "unknown";
+  if (isCodeRateLimited(key)) {
+    res.status(429).json({ error: "Too many attempts. Please try again later." });
+    return;
+  }
+  const code = typeof req.body?.code === "string" ? req.body.code : "";
+  if (code.length < 4) {
+    recordCodeAttempt(key, false);
+    res.status(400).json({ error: "Enter an access code of at least 4 characters." });
+    return;
+  }
+  if (!(await isAdminCodeSet())) {
+    await setAdminCode(code);
+    const token = await createAdminCodeSession();
+    recordCodeAttempt(key, true);
+    res.json({ token, codeSet: true });
+    return;
+  }
+  if (!(await verifyAdminCode(code))) {
+    recordCodeAttempt(key, false);
+    res.status(401).json({ error: "Incorrect access code. Try again." });
+    return;
+  }
+  const token = await createAdminCodeSession();
+  recordCodeAttempt(key, true);
+  res.json({ token, codeSet: true });
+});
+
 router.use("/admin", requireAdmin, (_req, res, next) => {
   res.setHeader("Cache-Control", "no-store");
   next();
 });
+router.post("/admin/code-change", async (req, res): Promise<void> => {
+  const currentCode = typeof req.body?.currentCode === "string" ? req.body.currentCode : "";
+  const newCode = typeof req.body?.newCode === "string" ? req.body.newCode : "";
+  if (newCode.length < 4) {
+    res.status(400).json({ error: "Choose a new access code of at least 4 characters." });
+    return;
+  }
+  if (newCode === currentCode) {
+    res.status(400).json({ error: "Choose a different access code." });
+    return;
+  }
+  if ((await isAdminCodeSet()) && !(await verifyAdminCode(currentCode))) {
+    res.status(401).json({ error: "Your current access code is incorrect." });
+    return;
+  }
+  await setAdminCode(newCode);
+  res.json({ ok: true });
+});
+
 router.get("/admin/site", async (_req, res): Promise<void> => {
   res.json(GetAdminSiteResponse.parse(await loadSite(true)));
 });

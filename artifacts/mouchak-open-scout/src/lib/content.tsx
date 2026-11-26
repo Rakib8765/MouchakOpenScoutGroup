@@ -1,32 +1,63 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
-import { useGetSite, getGetSiteQueryKey, type ContentRecord, type MediaItem } from "@workspace/api-client-react";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useState,
+  type ReactNode,
+} from "react";
+import {
+  useGetSite,
+  getGetSiteQueryKey,
+  type ContentRecord,
+  type MediaItem,
+} from "@workspace/api-client-react";
 import { useLang, type DictKey } from "./i18n";
 
 export function useSite() {
   return useGetSite({
-    query: { queryKey: getGetSiteQueryKey(), refetchOnMount: "always", refetchInterval: 30000, staleTime: 5000 },
+    query: {
+      queryKey: getGetSiteQueryKey(),
+      refetchOnMount: "always",
+      refetchInterval: 30000,
+      staleTime: 5000,
+    },
   });
 }
 
 export function useSiteState() {
   const q = useSite();
-  const state: "loading" | "error" | "ready" = q.isLoading ? "loading" : q.isError ? "error" : "ready";
+  const state: "loading" | "error" | "ready" = q.isLoading
+    ? "loading"
+    : q.isError
+      ? "error"
+      : "ready";
   return { ...q, state, records: q.data?.records ?? [] };
 }
 
 const byOrder = (a: ContentRecord, b: ContentRecord) =>
-  a.sortOrder - b.sortOrder || (b.createdAt || "").localeCompare(a.createdAt || "");
+  a.sortOrder - b.sortOrder ||
+  (b.createdAt || "").localeCompare(a.createdAt || "");
 const byDate = (a: ContentRecord, b: ContentRecord) =>
-  (b.date || b.createdAt || "").localeCompare(a.date || a.createdAt || "") || a.sortOrder - b.sortOrder;
+  (b.date || b.createdAt || "").localeCompare(a.date || a.createdAt || "") ||
+  a.sortOrder - b.sortOrder;
 
-export function pick(records: ContentRecord[] | undefined, kind: string, mode: "order" | "date" = "order") {
-  return (records || []).filter((r) => r.kind === kind && r.published !== false).sort(mode === "date" ? byDate : byOrder);
+export function pick(
+  records: ContentRecord[] | undefined,
+  kind: string,
+  mode: "order" | "date" = "order",
+) {
+  return (records || [])
+    .filter((r) => r.kind === kind && r.published !== false)
+    .sort(mode === "date" ? byDate : byOrder);
 }
 
-export const firstImage = (r?: ContentRecord) => r?.media?.find((m) => m.type === "image")?.url;
+export const firstImage = (r?: ContentRecord) =>
+  r?.media?.find((m) => m.type === "image")?.url;
 
 export function youtubeId(url: string) {
-  const m = url.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/|live\/))([\w-]{6,})/);
+  const m = url.match(
+    /(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/|live\/))([\w-]{6,})/,
+  );
   return m ? m[1] : null;
 }
 export const isVideo = (m: MediaItem) => m.type === "video";
@@ -72,12 +103,23 @@ export const SECTION_CATS: { value: string; key: DictKey }[] = [
   { value: "photos", key: "photos" },
 ];
 export const DEFAULT_SECTION_ORDER = [
-  "about", "sections", "leadership", "activities", "awards", "learning", "notices", "gallery", "contact",
+  "about",
+  "sections",
+  "leadership",
+  "activities",
+  "awards",
+  "learning",
+  "notices",
+  "gallery",
+  "contact",
 ];
 export const DEFAULT_NAV = [
   { path: "/", label: { en: "Home", bn: "হোম" } },
   { path: "/about", label: { en: "About Us", bn: "আমাদের সম্পর্কে" } },
-  { path: "/leadership", label: { en: "Our Leadership", bn: "আমাদের নেতৃত্ব" } },
+  {
+    path: "/leadership",
+    label: { en: "Our Leadership", bn: "আমাদের নেতৃত্ব" },
+  },
   { path: "/sections", label: { en: "Scout Sections", bn: "স্কাউট শাখা" } },
   { path: "/activities", label: { en: "Activities", bn: "কার্যক্রম" } },
   { path: "/gallery", label: { en: "Gallery", bn: "গ্যালারি" } },
@@ -98,7 +140,9 @@ export function useCategoryLabel() {
 /** Sets a unique title + meta description per page. */
 export function useSeo(title: string, description?: string) {
   useEffect(() => {
-    document.title = title ? `${title} | Mouchak Open Scout Group` : "Mouchak Open Scout Group";
+    document.title = title
+      ? `${title} | Mouchak Open Scout Group`
+      : "MouchakOpenScoutGroup | Mouchak Open Scout Group - Gazipur, Bangladesh";
     if (description) {
       let m = document.head.querySelector('meta[name="description"]');
       if (!m) {
@@ -119,7 +163,11 @@ export function useSeo(title: string, description?: string) {
 }
 
 /* Theme */
-type ThemeCtx = { theme: "light" | "dark"; toggle: () => void; applyDefault: (t?: string) => void };
+type ThemeCtx = {
+  theme: "light" | "dark";
+  toggle: () => void;
+  applyDefault: (t?: string) => void;
+};
 const ThemeContext = createContext<ThemeCtx | null>(null);
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const [theme, setTheme] = useState<"light" | "dark">(() =>
@@ -137,10 +185,16 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
         return n;
       }),
     applyDefault: (t) => {
-      if (!localStorage.getItem("mosg-theme") && (t === "dark" || t === "light")) setTheme(t);
+      if (
+        !localStorage.getItem("mosg-theme") &&
+        (t === "dark" || t === "light")
+      )
+        setTheme(t);
     },
   };
-  return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
+  return (
+    <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>
+  );
 }
 export function useTheme() {
   const c = useContext(ThemeContext);

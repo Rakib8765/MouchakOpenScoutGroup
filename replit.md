@@ -11,9 +11,7 @@ An independent bilingual copy of the current Mouchak Open Scout Group website, w
 - `pnpm --filter @workspace/api-spec run codegen` — regenerate API hooks and Zod schemas from the OpenAPI spec
 - `pnpm --filter @workspace/db run push` — push DB schema changes (dev only)
 - Required env: `DATABASE_URL` — Postgres connection string
-- `pnpm --filter @workspace/scripts exec tsx ../artifacts/api-server/src/scripts/verify.ts` — API verification with a real, temporary development admin session; sends no test emails
-- `pnpm --filter @workspace/scripts exec tsx ../artifacts/api-server/src/scripts/verify-section-images.ts prepare` — temporarily add real uploaded images to all three section cards for a visual check
-- `pnpm --filter @workspace/scripts exec tsx ../artifacts/api-server/src/scripts/verify-section-images.ts restore` — required cleanup after that visual check; restores original card content
+- The old provider-authenticated verification scripts are historical and must not be run against the code-only Admin flow.
 
 ## Stack
 
@@ -23,7 +21,7 @@ An independent bilingual copy of the current Mouchak Open Scout Group website, w
 - Validation: Zod (`zod/v4`), `drizzle-zod`
 - API codegen: Orval (from OpenAPI spec)
 - Build: Vite frontend and esbuild ESM API
-- Authentication: managed Clerk, verified-email administrator allowlist
+- Authentication: server-verified Admin access code and short-lived code sessions
 - Media: App Storage, direct presigned uploads, persisted object paths in PostgreSQL
 - Email: connected Gmail account through the connectors SDK
 
@@ -38,7 +36,7 @@ An independent bilingual copy of the current Mouchak Open Scout Group website, w
 ## Architecture decisions
 
 - Preserve the **current live source content**, including its names, roles, punctuation and bilingual text, rather than the older outline in the original request. The user explicitly resolved that discrepancy in favor of the live source.
-- Never grant administration to the first visitor. Bootstrap only the connected Gmail account once; require a provider-verified email matching the local allowlist.
+- Admin must use the existing code-only gate: one Access code field and Enter button, with Change Admin Code available inside Admin. Do not reintroduce email, password-account or Gmail sign-in.
 - The three `sections` card records are separate from `cub`, `scout` and `rover` member/story records. Their first image controls home/list cards and the respective detail-page cover.
 - Store submissions before emailing. An uncertain Gmail transport result must not trigger a blind retry, because it may have delivered already.
 - Source photos are imported into this project's own storage with stable object keys. Subsequent databases can reuse the same objects.
@@ -56,10 +54,9 @@ Public pages include Home, About, all 40 leaders and details, Scout Sections and
 ## Gotchas
 
 - Keep the storage blueprint's sidecar credentials unchanged. Its template is compatible with `@google-cloud/storage` 7.x and `google-auth-library` 9.x; the 9.x/11.x storage/auth combination attempted to discover a GCP project and failed in this environment.
-- Current Clerk packages require a patched React release; the workspace uses React/React DOM 19.1.4.
 - Never save `blob:` URLs, base64 content or signed upload URLs as image references. Complete and validate the upload, then persist its stable serving URL.
 - Preserve all published/draft content and unedited bilingual/media fields when editing.
-- API verification does not sign in to the browser or send actual notification emails.
+- Verify the unauthenticated Admin gate without entering an access code or logging in when instructed by the user; do not use the historical provider-authenticated scripts.
 
 ## Pointers
 
