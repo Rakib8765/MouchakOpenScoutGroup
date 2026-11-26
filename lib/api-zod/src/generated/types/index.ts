@@ -25,6 +25,8 @@ export * from './mediaItemType';
 export * from './navigationItem';
 export * from './recordInput';
 export * from './recordKind';
+export * from './recordOrderInput';
+export * from './recordOrderInputKind';
 export * from './siteContent';
 export * from './siteSettings';
 export * from './siteSettingsDefaultTheme';

@@ -38,8 +38,8 @@ const byOrder = (a: ContentRecord, b: ContentRecord) =>
   a.sortOrder - b.sortOrder ||
   (b.createdAt || "").localeCompare(a.createdAt || "");
 const byDate = (a: ContentRecord, b: ContentRecord) =>
-  (b.date || b.createdAt || "").localeCompare(a.date || a.createdAt || "") ||
-  a.sortOrder - b.sortOrder;
+  a.sortOrder - b.sortOrder ||
+  (b.date || b.createdAt || "").localeCompare(a.date || a.createdAt || "");
 
 export function pick(
   records: ContentRecord[] | undefined,

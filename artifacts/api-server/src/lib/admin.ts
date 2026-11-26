@@ -30,6 +30,9 @@ export const requireAdmin: RequestHandler = async (req, res, next) => {
         return;
       }
     }
+    // A shared, server-verified code represents the site's administrator, not a
+    // third-party identity. Keep upload ownership stable across code sessions.
+    res.locals.adminOwnerId = "admin-code:main";
     next();
   } catch (error) {
     req.log.error({ err: error }, "Administrator authorization failed");

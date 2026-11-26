@@ -415,6 +415,118 @@ export const UpdateSettingsResponse = zod.object({
 })
 
 
+
+export const reorderRecordsBodyRecordIdsMax = 1000;
+
+
+
+export const ReorderRecordsBody = zod.object({
+  "kind": zod.enum(['about', 'leadership', 'sections', 'cub', 'scout', 'rover', 'activities', 'gallery', 'awards', 'notices', 'learning']),
+  "recordIds": zod.array(zod.string().min(1)).min(1).max(reorderRecordsBodyRecordIdsMax)
+})
+
+export const reorderRecordsResponseSettingsStatsActiveScoutsMin = 0;
+
+export const reorderRecordsResponseSettingsStatsCampsMin = 0;
+
+export const reorderRecordsResponseSettingsStatsServiceEventsMin = 0;
+
+export const reorderRecordsResponseSettingsStatsAchievementsMin = 0;
+
+export const reorderRecordsResponseRecordsItemOneMediaItemUrlMax = 2048;
+
+
+
+export const ReorderRecordsResponse = zod.object({
+  "settings": zod.object({
+  "name": zod.object({
+  "en": zod.string(),
+  "bn": zod.string()
+}),
+  "address": zod.object({
+  "en": zod.string(),
+  "bn": zod.string()
+}),
+  "email": zod.email(),
+  "logo": zod.string(),
+  "creditLabel": zod.object({
+  "en": zod.string(),
+  "bn": zod.string()
+}),
+  "creditName": zod.string(),
+  "creditLink": zod.string(),
+  "showCredit": zod.boolean(),
+  "heroTitle": zod.object({
+  "en": zod.string(),
+  "bn": zod.string()
+}),
+  "heroDescription": zod.object({
+  "en": zod.string(),
+  "bn": zod.string()
+}),
+  "heroImage": zod.string(),
+  "defaultTheme": zod.enum(['light', 'dark']),
+  "stats": zod.object({
+  "activeScouts": zod.int().min(reorderRecordsResponseSettingsStatsActiveScoutsMin),
+  "camps": zod.int().min(reorderRecordsResponseSettingsStatsCampsMin),
+  "serviceEvents": zod.int().min(reorderRecordsResponseSettingsStatsServiceEventsMin),
+  "achievements": zod.int().min(reorderRecordsResponseSettingsStatsAchievementsMin)
+}),
+  "navigation": zod.array(zod.object({
+  "path": zod.string(),
+  "label": zod.object({
+  "en": zod.string(),
+  "bn": zod.string()
+})
+})),
+  "sectionOrder": zod.array(zod.string()),
+  "socialLinks": zod.record(zod.string(), zod.string())
+}),
+  "records": zod.array(zod.object({
+  "kind": zod.enum(['about', 'leadership', 'sections', 'cub', 'scout', 'rover', 'activities', 'gallery', 'awards', 'notices', 'learning']),
+  "title": zod.object({
+  "en": zod.string(),
+  "bn": zod.string()
+}),
+  "description": zod.object({
+  "en": zod.string(),
+  "bn": zod.string()
+}),
+  "subtitle": zod.object({
+  "en": zod.string(),
+  "bn": zod.string()
+}),
+  "details": zod.object({
+  "en": zod.string(),
+  "bn": zod.string()
+}),
+  "category": zod.string().optional(),
+  "slug": zod.string().optional(),
+  "date": zod.string().optional(),
+  "location": zod.string().optional(),
+  "tenure": zod.string().optional(),
+  "ageRange": zod.string().optional(),
+  "published": zod.boolean(),
+  "sortOrder": zod.int(),
+  "media": zod.array(zod.object({
+  "url": zod.string().max(reorderRecordsResponseRecordsItemOneMediaItemUrlMax),
+  "type": zod.enum(['image', 'video', 'pdf']),
+  "title": zod.object({
+  "en": zod.string(),
+  "bn": zod.string()
+}),
+  "description": zod.object({
+  "en": zod.string(),
+  "bn": zod.string()
+})
+}))
+}).and(zod.object({
+  "id": zod.string(),
+  "createdAt": zod.string()
+})))
+})
+
+
 export const createRecordBodyMediaItemUrlMax = 2048;
 
 

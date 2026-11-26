@@ -9,7 +9,7 @@ import {
 import {
   getGetAdminSiteQueryKey, getGetAdminSummaryQueryKey, getGetInboxQueryKey, getGetSiteQueryKey,
   getGetAdminSessionQueryKey, useGetAdminSession, useCompleteUpload, useCreateRecord, useDeleteRecord, useGetAdminSite, useGetAdminSummary, useGetInbox,
-  useRequestUploadUrl, useRetryInboxEmail, useUpdateInboxEntry, useUpdateRecord, useUpdateSettings,
+  useRequestUploadUrl, useRetryInboxEmail, useUpdateInboxEntry, useUpdateRecord, useUpdateSettings, useReorderRecords,
   type ContentRecord, type InboxEntry, type LocalizedText, type MediaItem, type RecordInput, type RecordKind, type SiteSettings,
 } from "@workspace/api-client-react";
 import { cn } from "@/lib/utils";
@@ -300,15 +300,36 @@ function RecordsPanel({ kind, label, records }: { kind: RecordKind; label: strin
   const { toast } = useToast();
   const del = useDeleteRecord();
   const upd = useUpdateRecord();
+  const reorder = useReorderRecords();
+  const qc = useQueryClient();
   const [q, setQ] = useState("");
   const [status, setStatus] = useState<"all" | "published" | "draft">("all");
   const [edit, setEdit] = useState<{ open: boolean; rec?: ContentRecord }>({ open: false });
   const [confirm, setConfirm] = useState<ContentRecord | null>(null);
-  const list = records
-    .filter((r) => r.kind === kind)
+  const ordered = records.filter((r) => r.kind === kind)
+    .sort((a, b) => a.sortOrder - b.sortOrder || (b.createdAt || "").localeCompare(a.createdAt || "") || a.id.localeCompare(b.id));
+  const list = ordered
     .filter((r) => (status === "all" ? true : status === "published" ? r.published : !r.published))
     .filter((r) => !q || `${r.title.en} ${r.title.bn} ${r.subtitle.en} ${r.category || ""}`.toLowerCase().includes(q.toLowerCase()))
-    .sort((a, b) => a.sortOrder - b.sortOrder);
+    ;
+  const move = (index: number, direction: -1 | 1) => {
+    const item = list[index], neighbor = list[index + direction];
+    if (!item || !neighbor || reorder.isPending) return;
+    const recordIds = ordered.map((r) => r.id);
+    const from = recordIds.indexOf(item.id), to = recordIds.indexOf(neighbor.id);
+    [recordIds[from], recordIds[to]] = [recordIds[to]!, recordIds[from]!];
+    reorder.mutate({ data: { kind, recordIds } }, {
+      onSuccess: (data) => {
+        qc.setQueryData(getGetAdminSiteQueryKey(), data);
+        invalidate();
+        toast({ title: "Order saved" });
+      },
+      onError: (e) => {
+        toast({ title: "Could not save order", description: errorText(e), variant: "destructive" });
+        invalidate();
+      },
+    });
+  };
   const nextOrder = Math.max(0, ...records.filter((r) => r.kind === kind).map((r) => r.sortOrder)) + 1;
   return (
     <div className="space-y-5">
@@ -332,10 +353,14 @@ function RecordsPanel({ kind, label, records }: { kind: RecordKind; label: strin
         <div className="rounded-2xl border border-dashed p-10 text-center text-muted-foreground">No records match. Create the first one with New record.</div>
       ) : (
         <div className="divide-y overflow-hidden rounded-2xl border bg-card">
-          {list.map((r) => {
+          {list.map((r, index) => {
             const img = firstImage(r);
             return (
               <div key={r.id} className="flex items-center gap-4 p-3 md:p-4" data-testid={`row-record-${r.id}`}>
+                <div className="flex shrink-0 flex-col gap-1" role="group" aria-label={`Reorder ${r.title.en || r.title.bn}`}>
+                  <button type="button" title="Move up" aria-label={`Move ${r.title.en || r.title.bn} up`} disabled={index === 0 || reorder.isPending} onClick={() => move(index, -1)} className="flex h-8 w-8 items-center justify-center rounded-lg border border-scout/40 bg-scout/10 text-scout hover:bg-scout/20 disabled:cursor-not-allowed disabled:opacity-35 dark:text-signal" data-testid={`button-record-up-${r.id}`}><ArrowUp className="h-4 w-4" /></button>
+                  <button type="button" title="Move down" aria-label={`Move ${r.title.en || r.title.bn} down`} disabled={index === list.length - 1 || reorder.isPending} onClick={() => move(index, 1)} className="flex h-8 w-8 items-center justify-center rounded-lg border border-scout/40 bg-scout/10 text-scout hover:bg-scout/20 disabled:cursor-not-allowed disabled:opacity-35 dark:text-signal" data-testid={`button-record-down-${r.id}`}><ArrowDown className="h-4 w-4" /></button>
+                </div>
                 <div className="h-14 w-14 shrink-0 overflow-hidden rounded-xl bg-forest">
                   {img ? <img src={img} alt="" className="h-full w-full object-cover" /> : <span className="flex h-full items-center justify-center font-display font-bold text-signal">{(r.title.en || r.title.bn).slice(0, 2).toUpperCase()}</span>}
                 </div>

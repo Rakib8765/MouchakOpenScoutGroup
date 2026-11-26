@@ -5,6 +5,33 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
+export type RecordOrderInputKind = typeof RecordOrderInputKind[keyof typeof RecordOrderInputKind];
+
+
+export const RecordOrderInputKind = {
+  about: 'about',
+  leadership: 'leadership',
+  sections: 'sections',
+  cub: 'cub',
+  scout: 'scout',
+  rover: 'rover',
+  activities: 'activities',
+  gallery: 'gallery',
+  awards: 'awards',
+  notices: 'notices',
+  learning: 'learning',
+} as const;
+
+export interface RecordOrderInput {
+  kind: RecordOrderInputKind;
+  /**
+     * @minItems 1
+     * @maxItems 1000
+     * @items.minLength 1
+     */
+  recordIds: string[];
+}
+
 export interface LocalizedText {
   en: string;
   bn: string;

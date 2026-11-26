@@ -8,6 +8,7 @@ import {
   UpdateRecordParams, UpdateRecordBody, UpdateRecordResponse,
   DeleteRecordParams, GetInboxResponse, UpdateInboxEntryParams,
   UpdateInboxEntryBody, UpdateInboxEntryResponse, RetryInboxEmailParams, RetryInboxEmailResponse,
+  ReorderRecordsBody, ReorderRecordsResponse,
 } from "@workspace/api-zod";
 import { requireAdmin, getAdminState } from "../lib/admin";
 import { createAdminCodeSession, isAdminCodeSet, isCodeRateLimited, recordCodeAttempt, setAdminCode, verifyAdminCode } from "../lib/adminCode";
@@ -120,6 +121,34 @@ async function validateMedia(data: { media: { url: string; type: string }[] }) {
   }
   return null;
 }
+router.post("/admin/reorder", async (req, res): Promise<void> => {
+  const parsed = ReorderRecordsBody.safeParse(req.body);
+  if (!parsed.success || new Set(parsed.data.recordIds).size !== parsed.data.recordIds.length) {
+    res.status(400).json({ error: "Provide one complete record list with no duplicate items." });
+    return;
+  }
+  const { kind, recordIds } = parsed.data;
+  const saved = await db.transaction(async (tx) => {
+    // Lock the complete kind and save all positions together. Never overwrite
+    // media, publication state or other content with a stale browser snapshot.
+    const rows = await tx.select().from(contentRecordsTable)
+      .where(eq(contentRecordsTable.kind, kind)).for("update");
+    const current = new Map(rows.map((row) => [row.id, row]));
+    if (rows.length !== recordIds.length || recordIds.some((id) => !current.has(id))) return false;
+    for (const [sortOrder, id] of recordIds.entries()) {
+      const row = current.get(id)!;
+      await tx.update(contentRecordsTable)
+        .set({ sortOrder, data: { ...row.data, sortOrder } })
+        .where(eq(contentRecordsTable.id, id));
+    }
+    return true;
+  });
+  if (!saved) {
+    res.status(409).json({ error: "This list changed. Reload it and try moving the item again." });
+    return;
+  }
+  res.json(ReorderRecordsResponse.parse(await loadSite(true)));
+});
 router.post("/admin/records", async (req, res): Promise<void> => {
   const parsed = CreateRecordBody.safeParse(req.body);
   if (!parsed.success || !parsed.data.title.en.trim()) {

@@ -1,6 +1,5 @@
 import { Readable } from "node:stream";
 import { Router, type IRouter, type Response } from "express";
-import { getAuth } from "@clerk/express";
 import { db, uploadsTable } from "@workspace/db";
 import { eq, and } from "drizzle-orm";
 import {
@@ -28,7 +27,7 @@ router.post("/storage/uploads/request-url", requireAdmin, async (req, res): Prom
   const uploadURL = await storage.getObjectEntityUploadURL();
   const objectPath = storage.normalizeObjectEntityPath(uploadURL);
   await db.insert(uploadsTable).values({
-    objectPath, ownerId: getAuth(req).userId!, ...parsed.data,
+    objectPath, ownerId: res.locals.adminOwnerId as string, ...parsed.data,
   });
   res.json(RequestUploadUrlResponse.parse({ uploadURL, objectPath }));
 });
@@ -49,7 +48,7 @@ router.post("/storage/uploads/complete", requireAdmin, async (req, res): Promise
   }
   const [upload] = await db.select().from(uploadsTable).where(and(
     eq(uploadsTable.objectPath, parsed.data.objectPath),
-    eq(uploadsTable.ownerId, getAuth(req).userId!),
+    eq(uploadsTable.ownerId, res.locals.adminOwnerId as string),
   ));
   if (!upload) {
     res.status(404).json({ error: "Upload not found." });
