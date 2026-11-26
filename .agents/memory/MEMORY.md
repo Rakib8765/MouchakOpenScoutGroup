@@ -1,0 +1,1 @@
+- [Admin content ordering](admin-content-ordering.md) — manual Admin order governs public lists; dates only break ties.
