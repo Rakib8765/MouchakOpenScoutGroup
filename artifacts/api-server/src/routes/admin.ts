@@ -109,7 +109,18 @@ router.put("/admin/settings", async (req, res): Promise<void> => {
   res.json(UpdateSettingsResponse.parse(parsed.data));
 });
 
-async function validateMedia(data: { media: { url: string; type: string }[] }) {
+function isValidSourceUrl(url?: string) {
+  if (!url) return true;
+  try {
+    const parsed = new URL(url);
+    return parsed.protocol === "https:" || parsed.protocol === "http:";
+  } catch {
+    return false;
+  }
+}
+
+async function validateMedia(data: { media: { url: string; type: string }[]; sourceUrl?: string }) {
+  if (!isValidSourceUrl(data.sourceUrl)) return "Source link must be a valid http:// or https:// URL.";
   for (const item of data.media) {
     if (!isStableAssetUrl(item.url) || !item.url) return "Media must use a persistent image URL.";
     if (item.url.startsWith("/api/storage/objects/")) {

@@ -264,7 +264,7 @@ components:
       properties:
         kind:
           type: string
-          enum: [about, leadership, sections, cub, scout, rover, activities, gallery, awards, notices, learning]
+          enum: [about, leadership, sections, cub, scout, rover, activities, gallery, awards, notices, learning, news]
         recordIds:
           type: array
           minItems: 1
@@ -278,7 +278,7 @@ components:
         bn: { type: string }
     RecordKind:
       type: string
-      enum: [about, leadership, sections, cub, scout, rover, activities, gallery, awards, notices, learning]
+      enum: [about, leadership, sections, cub, scout, rover, activities, gallery, awards, notices, learning, news]
     MediaItem:
       type: object
       required: [url, type, title, description]
@@ -302,6 +302,7 @@ components:
         location: { type: string }
         tenure: { type: string }
         ageRange: { type: string }
+        sourceUrl: { type: string, maxLength: 2048 }
         published: { type: boolean }
         sortOrder: { type: integer }
         media:

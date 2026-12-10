@@ -16,6 +16,8 @@ export const getSiteResponseSettingsStatsServiceEventsMin = 0;
 
 export const getSiteResponseSettingsStatsAchievementsMin = 0;
 
+export const getSiteResponseRecordsItemOneSourceUrlMax = 2048;
+
 export const getSiteResponseRecordsItemOneMediaItemUrlMax = 2048;
 
 
@@ -66,7 +68,7 @@ export const GetSiteResponse = zod.object({
   "socialLinks": zod.record(zod.string(), zod.string())
 }),
   "records": zod.array(zod.object({
-  "kind": zod.enum(['about', 'leadership', 'sections', 'cub', 'scout', 'rover', 'activities', 'gallery', 'awards', 'notices', 'learning']),
+  "kind": zod.enum(['about', 'leadership', 'sections', 'cub', 'scout', 'rover', 'activities', 'gallery', 'awards', 'notices', 'learning', 'news']),
   "title": zod.object({
   "en": zod.string(),
   "bn": zod.string()
@@ -89,6 +91,7 @@ export const GetSiteResponse = zod.object({
   "location": zod.string().optional(),
   "tenure": zod.string().optional(),
   "ageRange": zod.string().optional(),
+  "sourceUrl": zod.string().max(getSiteResponseRecordsItemOneSourceUrlMax).optional(),
   "published": zod.boolean(),
   "sortOrder": zod.int(),
   "media": zod.array(zod.object({
@@ -200,6 +203,8 @@ export const getAdminSiteResponseSettingsStatsServiceEventsMin = 0;
 
 export const getAdminSiteResponseSettingsStatsAchievementsMin = 0;
 
+export const getAdminSiteResponseRecordsItemOneSourceUrlMax = 2048;
+
 export const getAdminSiteResponseRecordsItemOneMediaItemUrlMax = 2048;
 
 
@@ -250,7 +255,7 @@ export const GetAdminSiteResponse = zod.object({
   "socialLinks": zod.record(zod.string(), zod.string())
 }),
   "records": zod.array(zod.object({
-  "kind": zod.enum(['about', 'leadership', 'sections', 'cub', 'scout', 'rover', 'activities', 'gallery', 'awards', 'notices', 'learning']),
+  "kind": zod.enum(['about', 'leadership', 'sections', 'cub', 'scout', 'rover', 'activities', 'gallery', 'awards', 'notices', 'learning', 'news']),
   "title": zod.object({
   "en": zod.string(),
   "bn": zod.string()
@@ -273,6 +278,7 @@ export const GetAdminSiteResponse = zod.object({
   "location": zod.string().optional(),
   "tenure": zod.string().optional(),
   "ageRange": zod.string().optional(),
+  "sourceUrl": zod.string().max(getAdminSiteResponseRecordsItemOneSourceUrlMax).optional(),
   "published": zod.boolean(),
   "sortOrder": zod.int(),
   "media": zod.array(zod.object({
@@ -421,7 +427,7 @@ export const reorderRecordsBodyRecordIdsMax = 1000;
 
 
 export const ReorderRecordsBody = zod.object({
-  "kind": zod.enum(['about', 'leadership', 'sections', 'cub', 'scout', 'rover', 'activities', 'gallery', 'awards', 'notices', 'learning']),
+  "kind": zod.enum(['about', 'leadership', 'sections', 'cub', 'scout', 'rover', 'activities', 'gallery', 'awards', 'notices', 'learning', 'news']),
   "recordIds": zod.array(zod.string().min(1)).min(1).max(reorderRecordsBodyRecordIdsMax)
 })
 
@@ -432,6 +438,8 @@ export const reorderRecordsResponseSettingsStatsCampsMin = 0;
 export const reorderRecordsResponseSettingsStatsServiceEventsMin = 0;
 
 export const reorderRecordsResponseSettingsStatsAchievementsMin = 0;
+
+export const reorderRecordsResponseRecordsItemOneSourceUrlMax = 2048;
 
 export const reorderRecordsResponseRecordsItemOneMediaItemUrlMax = 2048;
 
@@ -483,7 +491,7 @@ export const ReorderRecordsResponse = zod.object({
   "socialLinks": zod.record(zod.string(), zod.string())
 }),
   "records": zod.array(zod.object({
-  "kind": zod.enum(['about', 'leadership', 'sections', 'cub', 'scout', 'rover', 'activities', 'gallery', 'awards', 'notices', 'learning']),
+  "kind": zod.enum(['about', 'leadership', 'sections', 'cub', 'scout', 'rover', 'activities', 'gallery', 'awards', 'notices', 'learning', 'news']),
   "title": zod.object({
   "en": zod.string(),
   "bn": zod.string()
@@ -506,6 +514,7 @@ export const ReorderRecordsResponse = zod.object({
   "location": zod.string().optional(),
   "tenure": zod.string().optional(),
   "ageRange": zod.string().optional(),
+  "sourceUrl": zod.string().max(reorderRecordsResponseRecordsItemOneSourceUrlMax).optional(),
   "published": zod.boolean(),
   "sortOrder": zod.int(),
   "media": zod.array(zod.object({
@@ -527,12 +536,14 @@ export const ReorderRecordsResponse = zod.object({
 })
 
 
+export const createRecordBodySourceUrlMax = 2048;
+
 export const createRecordBodyMediaItemUrlMax = 2048;
 
 
 
 export const CreateRecordBody = zod.object({
-  "kind": zod.enum(['about', 'leadership', 'sections', 'cub', 'scout', 'rover', 'activities', 'gallery', 'awards', 'notices', 'learning']),
+  "kind": zod.enum(['about', 'leadership', 'sections', 'cub', 'scout', 'rover', 'activities', 'gallery', 'awards', 'notices', 'learning', 'news']),
   "title": zod.object({
   "en": zod.string(),
   "bn": zod.string()
@@ -555,6 +566,7 @@ export const CreateRecordBody = zod.object({
   "location": zod.string().optional(),
   "tenure": zod.string().optional(),
   "ageRange": zod.string().optional(),
+  "sourceUrl": zod.string().max(createRecordBodySourceUrlMax).optional(),
   "published": zod.boolean(),
   "sortOrder": zod.int(),
   "media": zod.array(zod.object({
@@ -571,12 +583,14 @@ export const CreateRecordBody = zod.object({
 }))
 })
 
+export const createRecordResponseOneSourceUrlMax = 2048;
+
 export const createRecordResponseOneMediaItemUrlMax = 2048;
 
 
 
 export const CreateRecordResponse = zod.object({
-  "kind": zod.enum(['about', 'leadership', 'sections', 'cub', 'scout', 'rover', 'activities', 'gallery', 'awards', 'notices', 'learning']),
+  "kind": zod.enum(['about', 'leadership', 'sections', 'cub', 'scout', 'rover', 'activities', 'gallery', 'awards', 'notices', 'learning', 'news']),
   "title": zod.object({
   "en": zod.string(),
   "bn": zod.string()
@@ -599,6 +613,7 @@ export const CreateRecordResponse = zod.object({
   "location": zod.string().optional(),
   "tenure": zod.string().optional(),
   "ageRange": zod.string().optional(),
+  "sourceUrl": zod.string().max(createRecordResponseOneSourceUrlMax).optional(),
   "published": zod.boolean(),
   "sortOrder": zod.int(),
   "media": zod.array(zod.object({
@@ -623,12 +638,14 @@ export const UpdateRecordParams = zod.object({
   "id": zod.coerce.string()
 })
 
+export const updateRecordBodySourceUrlMax = 2048;
+
 export const updateRecordBodyMediaItemUrlMax = 2048;
 
 
 
 export const UpdateRecordBody = zod.object({
-  "kind": zod.enum(['about', 'leadership', 'sections', 'cub', 'scout', 'rover', 'activities', 'gallery', 'awards', 'notices', 'learning']),
+  "kind": zod.enum(['about', 'leadership', 'sections', 'cub', 'scout', 'rover', 'activities', 'gallery', 'awards', 'notices', 'learning', 'news']),
   "title": zod.object({
   "en": zod.string(),
   "bn": zod.string()
@@ -651,6 +668,7 @@ export const UpdateRecordBody = zod.object({
   "location": zod.string().optional(),
   "tenure": zod.string().optional(),
   "ageRange": zod.string().optional(),
+  "sourceUrl": zod.string().max(updateRecordBodySourceUrlMax).optional(),
   "published": zod.boolean(),
   "sortOrder": zod.int(),
   "media": zod.array(zod.object({
@@ -667,12 +685,14 @@ export const UpdateRecordBody = zod.object({
 }))
 })
 
+export const updateRecordResponseOneSourceUrlMax = 2048;
+
 export const updateRecordResponseOneMediaItemUrlMax = 2048;
 
 
 
 export const UpdateRecordResponse = zod.object({
-  "kind": zod.enum(['about', 'leadership', 'sections', 'cub', 'scout', 'rover', 'activities', 'gallery', 'awards', 'notices', 'learning']),
+  "kind": zod.enum(['about', 'leadership', 'sections', 'cub', 'scout', 'rover', 'activities', 'gallery', 'awards', 'notices', 'learning', 'news']),
   "title": zod.object({
   "en": zod.string(),
   "bn": zod.string()
@@ -695,6 +715,7 @@ export const UpdateRecordResponse = zod.object({
   "location": zod.string().optional(),
   "tenure": zod.string().optional(),
   "ageRange": zod.string().optional(),
+  "sourceUrl": zod.string().max(updateRecordResponseOneSourceUrlMax).optional(),
   "published": zod.boolean(),
   "sortOrder": zod.int(),
   "media": zod.array(zod.object({

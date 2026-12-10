@@ -20,6 +20,7 @@ export const RecordOrderInputKind = {
   awards: 'awards',
   notices: 'notices',
   learning: 'learning',
+  news: 'news',
 } as const;
 
 export interface RecordOrderInput {
@@ -52,6 +53,7 @@ export const RecordKind = {
   awards: 'awards',
   notices: 'notices',
   learning: 'learning',
+  news: 'news',
 } as const;
 
 export type MediaItemType = typeof MediaItemType[keyof typeof MediaItemType];
@@ -83,6 +85,8 @@ export interface RecordInput {
   location?: string;
   tenure?: string;
   ageRange?: string;
+  /** @maxLength 2048 */
+  sourceUrl?: string;
   published: boolean;
   sortOrder: number;
   media: MediaItem[];

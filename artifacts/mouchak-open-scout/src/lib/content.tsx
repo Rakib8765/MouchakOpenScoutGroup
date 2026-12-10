@@ -110,6 +110,7 @@ export const DEFAULT_SECTION_ORDER = [
   "awards",
   "learning",
   "notices",
+  "news",
   "gallery",
   "contact",
 ];
@@ -124,6 +125,7 @@ export const DEFAULT_NAV = [
   { path: "/activities", label: { en: "Activities", bn: "কার্যক্রম" } },
   { path: "/gallery", label: { en: "Gallery", bn: "গ্যালারি" } },
   { path: "/notices", label: { en: "Notice Board", bn: "নোটিশ বোর্ড" } },
+  { path: "/news", label: { en: "Scout News", bn: "স্কাউট খবর" } },
   { path: "/contact", label: { en: "Contact Us", bn: "যোগাযোগ" } },
 ];
 
@@ -171,7 +173,9 @@ type ThemeCtx = {
 const ThemeContext = createContext<ThemeCtx | null>(null);
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const [theme, setTheme] = useState<"light" | "dark">(() =>
-    localStorage.getItem("mosg-theme") === "dark" ? "dark" : "light",
+    typeof localStorage !== "undefined" && localStorage.getItem("mosg-theme") === "dark"
+      ? "dark"
+      : "light",
   );
   useEffect(() => {
     document.documentElement.classList.toggle("dark", theme === "dark");
@@ -184,12 +188,9 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
         localStorage.setItem("mosg-theme", n);
         return n;
       }),
-    applyDefault: (t) => {
-      if (
-        !localStorage.getItem("mosg-theme") &&
-        (t === "dark" || t === "light")
-      )
-        setTheme(t);
+    applyDefault: () => {
+      // First visit always defaults to Sun ("light" clean white design);
+      // explicit visitor choices in localStorage are respected across reloads.
     },
   };
   return (

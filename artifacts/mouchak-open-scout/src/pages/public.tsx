@@ -4,12 +4,12 @@ import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { ArrowDown, ArrowRight, ArrowUpRight, CheckCircle2, Download, Mail, MailWarning, MapPin, Send } from "lucide-react";
+import { ArrowDown, ArrowRight, ArrowUpRight, CalendarDays, CheckCircle2, Download, ExternalLink, Mail, MailWarning, MapPin, Send } from "lucide-react";
 import { useSubmitApplication, useSubmitContact, type ContentRecord, type SubmissionResult } from "@workspace/api-client-react";
 import { cn } from "@/lib/utils";
 import { DEFAULT_ADDRESS, DEFAULT_NAME, useLang, type DictKey } from "@/lib/i18n";
 import {
-  ABOUT_CATS, ACTIVITY_CATS, DEFAULT_SECTION_ORDER, SECTION_CATS, errorText, firstImage, pick, useCategoryLabel, useSeo, useSite, useSiteState,
+  ABOUT_CATS, ACTIVITY_CATS, DEFAULT_SECTION_ORDER, SECTION_CATS, errorText, firstImage, pick, useCategoryLabel, useSeo, useSite, useSiteState, useTheme,
 } from "@/lib/content";
 import {
   Counter, EmptyState, Emblem, ErrorState, Eyebrow, Lightbox, MediaGallery, PageHero, RecordCard, RecordDetail, Reveal, SectionCards,
@@ -20,6 +20,8 @@ import {
 function Hero() {
   const { data } = useSite();
   const { L, t, lang } = useLang();
+  const { theme } = useTheme();
+  const isDark = theme === "dark";
   const reduce = useReducedMotion();
   const { scrollY } = useScroll();
   const y = useTransform(scrollY, [0, 600], [0, reduce ? 0 : 120]);
@@ -29,6 +31,56 @@ function Hero() {
     ? ["সেবা", "অভিযান", "নেতৃত্ব", "ভ্রাতৃত্ব", "সদা প্রস্তুত", "কাব", "স্কাউট", "রোভার"]
     : ["Service", "Adventure", "Leadership", "Brotherhood", "Be Prepared", "Cub", "Scout", "Rover"];
   const loop = [...marquee, ...marquee, ...marquee, ...marquee];
+
+  if (!isDark) {
+    return (
+      <section className="relative border-b border-border bg-white text-foreground" data-testid="section-hero">
+        <div className="mx-auto grid max-w-7xl items-center gap-12 px-5 pb-20 pt-32 md:px-8 md:pb-24 md:pt-40 lg:grid-cols-[1.15fr_0.85fr]">
+          <div>
+            <span className="inline-flex items-center gap-2 rounded-full border border-scout/25 bg-scout/5 px-4 py-1.5 text-sm font-medium text-scout">
+              <MapPin className="h-4 w-4 text-scout" />{L(s?.address) || L(DEFAULT_ADDRESS)}
+            </span>
+            <h1 className="font-display mt-7 text-5xl font-extrabold leading-[0.95] tracking-tight sm:text-6xl lg:text-7xl" data-testid="text-hero-title">
+              {words.map((w, i) => (
+                <span key={i} className={cn("mr-[0.22em] inline-block", i === words.length - 1 && "text-scout")}>
+                  {w}
+                </span>
+              ))}
+            </h1>
+            {L(s?.heroDescription) && (
+              <p className="mt-6 max-w-xl text-lg leading-relaxed text-muted-foreground md:text-xl" data-testid="text-hero-description">
+                {L(s?.heroDescription)}
+              </p>
+            )}
+            <div className="mt-9 flex flex-wrap gap-3">
+              <Link href="/join" className="group inline-flex h-13 items-center gap-2 rounded-full bg-scout px-7 font-bold text-white transition hover:-translate-y-0.5 hover:bg-scout/90" data-testid="link-hero-join">
+                {t("join")}<ArrowUpRight className="h-5 w-5 transition group-hover:rotate-45" />
+              </Link>
+              <a href="#explore" className="inline-flex h-13 items-center gap-2 rounded-full border border-border bg-white px-7 font-semibold text-foreground transition hover:border-scout hover:text-scout" data-testid="link-hero-explore">
+                {t("explore")}<ArrowDown className="h-4 w-4" />
+              </a>
+            </div>
+          </div>
+          <div className="relative mx-auto flex aspect-square w-full max-w-[440px] items-center justify-center rounded-[2.5rem] border border-border bg-slate-50/80 p-8 shadow-sm">
+            {s?.heroImage ? (
+              <div className="relative h-full w-full overflow-hidden rounded-[2rem]">
+                <img src={s.heroImage} alt="" className="h-full w-full object-cover" />
+                <div className="absolute bottom-3 right-3 h-24 w-24 rounded-2xl border border-border bg-white/95 p-2 shadow-sm">
+                  <Emblem src={s?.logo} className="h-full w-full" animated={false} />
+                </div>
+              </div>
+            ) : (
+              <div className="flex h-full w-full flex-col items-center justify-center gap-6">
+                <Emblem src={s?.logo} className="h-56 w-56 md:h-64 md:w-64" animated={false} />
+                <p className="font-mono text-xs font-semibold uppercase tracking-[0.28em] text-scout">{t("motto")}</p>
+              </div>
+            )}
+          </div>
+        </div>
+      </section>
+    );
+  }
+
   return (
     <section className="relative isolate min-h-[100dvh] overflow-hidden bg-forest text-paper" data-testid="section-hero">
       <Topo className="absolute inset-0 -z-10 h-full w-full text-scout/45" />
@@ -202,24 +254,117 @@ function HomeNotices({ records }: { records: ContentRecord[] }) {
   );
 }
 
+function HomeNews({ records }: { records: ContentRecord[] }) {
+  const { L, t, fmtDate } = useLang();
+  const { theme } = useTheme();
+  const isDark = theme === "dark";
+  return (
+    <Block id="home-news" className={cn(!isDark && "border-y border-border bg-slate-50/70")}>
+      <SectionHead eyebrow={t("latest")} title={t("news")} href="/news" />
+      {records.length ? (
+        <div className="grid gap-6 md:grid-cols-2" data-testid="section-home-news">
+          {records.map((r, i) => {
+            const img = firstImage(r);
+            return (
+              <Reveal key={r.id} delay={i * 0.06}>
+                <article
+                  className={cn(
+                    "flex h-full flex-col overflow-hidden rounded-3xl border bg-card transition duration-300 hover:-translate-y-1 hover:border-scout/60",
+                    !isDark && "shadow-xs hover:shadow-md",
+                  )}
+                  data-testid={`card-news-${r.id}`}
+                >
+                  {img && (
+                    <Link href={`/news/${r.id}`} className="block aspect-[16/9] overflow-hidden">
+                      <img src={img} alt={L(r.title)} loading="lazy" className="h-full w-full object-cover transition duration-500 hover:scale-105" />
+                    </Link>
+                  )}
+                  <div className="flex flex-1 flex-col p-6">
+                    <div className="mb-3 flex flex-wrap items-center gap-3 font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
+                      {r.date && (
+                        <span className="inline-flex items-center gap-1.5">
+                          <CalendarDays className="h-3.5 w-3.5" />
+                          {fmtDate(r.date)}
+                        </span>
+                      )}
+                      {r.location && (
+                        <span className="inline-flex items-center gap-1.5">
+                          <MapPin className="h-3.5 w-3.5" />
+                          {r.location}
+                        </span>
+                      )}
+                    </div>
+                    <Link href={`/news/${r.id}`} className="group">
+                      <h3 className="font-display text-2xl font-bold leading-snug transition group-hover:text-scout dark:group-hover:text-signal">
+                        {L(r.title)}
+                      </h3>
+                    </Link>
+                    {L(r.subtitle) && (
+                      <p className="mt-1.5 text-sm font-semibold text-scout dark:text-signal">{L(r.subtitle)}</p>
+                    )}
+                    {L(r.description) && (
+                      <p className="mt-3 line-clamp-3 text-sm leading-relaxed text-muted-foreground">{L(r.description)}</p>
+                    )}
+                    <div className="mt-auto flex flex-wrap items-center justify-between gap-3 pt-5">
+                      <Link
+                        href={`/news/${r.id}`}
+                        className="inline-flex items-center gap-1.5 text-sm font-semibold text-scout transition hover:underline dark:text-signal"
+                        data-testid={`link-news-detail-${r.id}`}
+                      >
+                        {t("readMore")}
+                        <ArrowRight className="h-4 w-4" />
+                      </Link>
+                      {r.sourceUrl && (
+                        <a
+                          href={r.sourceUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className={cn(
+                            "inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition",
+                            isDark
+                              ? "border-paper/20 text-paper/85 hover:border-signal hover:text-signal"
+                              : "border-border text-foreground/80 hover:border-scout hover:text-scout",
+                          )}
+                          data-testid={`link-news-source-${r.id}`}
+                        >
+                          {t("sourceLink")}
+                          <ExternalLink className="h-3.5 w-3.5" />
+                        </a>
+                      )}
+                    </div>
+                  </div>
+                </article>
+              </Reveal>
+            );
+          })}
+        </div>
+      ) : (
+        <EmptyState />
+      )}
+    </Block>
+  );
+}
+
 function HomeGallery({ records }: { records: ContentRecord[] }) {
   const { t, L } = useLang();
+  const { theme } = useTheme();
+  const isDark = theme === "dark";
   const items = records.flatMap((r) => r.media.filter((m) => m.type === "image").map((m) => ({ m, r }))).slice(0, 7);
   return (
-    <Block className="bg-forest text-paper">
-      <SectionHead eyebrow={t("photos")} title={t("gallery")} href="/gallery" dark />
+    <Block className={cn(isDark ? "bg-forest text-paper" : "border-y border-border bg-slate-50/70 text-foreground")}>
+      <SectionHead eyebrow={t("photos")} title={t("gallery")} href="/gallery" dark={isDark} />
       {items.length ? (
         <div className="grid auto-rows-[180px] grid-cols-2 gap-3 md:auto-rows-[220px] md:grid-cols-4">
           {items.map(({ m, r }, i) => (
             <Reveal key={m.url + i} delay={i * 0.05} className={cn(i === 0 && "col-span-2 row-span-2", i === 3 && "md:row-span-2")}>
               <Link href={`/gallery/${r.id}`} className="group relative block h-full overflow-hidden rounded-2xl" data-testid={`link-gallery-${r.id}-${i}`}>
                 <img src={m.url} alt={L(m.title) || L(r.title)} loading="lazy" className="h-full w-full object-cover transition duration-700 group-hover:scale-105" />
-                <span className="absolute inset-x-0 bottom-0 translate-y-full bg-gradient-to-t from-forest p-4 text-sm font-semibold transition group-hover:translate-y-0">{L(r.title)}</span>
+                <span className="absolute inset-x-0 bottom-0 translate-y-full bg-gradient-to-t from-forest p-4 text-sm font-semibold text-paper transition group-hover:translate-y-0">{L(r.title)}</span>
               </Link>
             </Reveal>
           ))}
         </div>
-      ) : <EmptyState dark />}
+      ) : <EmptyState dark={isDark} />}
     </Block>
   );
 }
@@ -247,9 +392,20 @@ function HomeContact() {
 export function HomePage() {
   const { data, isLoading, isError, refetch, error } = useSite();
   const { L, t } = useLang();
+  const { theme } = useTheme();
+  const isDark = theme === "dark";
   const s = data?.settings;
   useSeo("", L(s?.heroDescription) || `${L(DEFAULT_NAME)} — ${L(DEFAULT_ADDRESS)}`);
-  const order = (s?.sectionOrder?.length ? s.sectionOrder : DEFAULT_SECTION_ORDER).filter((x) => DEFAULT_SECTION_ORDER.includes(x));
+  const baseOrder = (s?.sectionOrder?.length ? s.sectionOrder : DEFAULT_SECTION_ORDER).filter((x) => DEFAULT_SECTION_ORDER.includes(x));
+  const order = baseOrder.includes("news")
+    ? baseOrder
+    : (() => {
+        const next = [...baseOrder];
+        const idx = next.indexOf("notices");
+        if (idx >= 0) next.splice(idx + 1, 0, "news");
+        else next.push("news");
+        return next;
+      })();
   const recs = data?.records || [];
   return (
     <>
@@ -261,8 +417,8 @@ export function HomePage() {
         switch (k) {
           case "about": return <HomeAbout key={k} records={recs} />;
           case "sections": return (
-            <Block key={k} className="relative overflow-hidden bg-forest text-paper">
-              <SectionHead eyebrow="Cub · Scout · Rover" title={t("sections")} href="/sections" dark />
+            <Block key={k} className={cn("relative overflow-hidden", isDark ? "bg-forest text-paper" : "border-y border-border bg-slate-50/80 text-foreground")}>
+              <SectionHead eyebrow="Cub · Scout · Rover" title={t("sections")} href="/sections" dark={isDark} />
               <SectionCards />
             </Block>
           );
@@ -271,6 +427,7 @@ export function HomePage() {
           case "awards": return <HomeGrid key={k} kind="awards" title={t("awards")} href="/awards" records={pick(recs, "awards", "date").slice(0, 4)} portrait tinted />;
           case "learning": return <HomeGrid key={k} kind="learning" title={t("learning")} href="/learning" records={pick(recs, "learning", "date").slice(0, 3)} />;
           case "notices": return <HomeNotices key={k} records={pick(recs, "notices", "date").slice(0, 4)} />;
+          case "news": return <HomeNews key={k} records={pick(recs, "news", "date").slice(0, 4)} />;
           case "gallery": return <HomeGallery key={k} records={pick(recs, "gallery")} />;
           case "contact": return <HomeContact key={k} />;
           default: return null;
@@ -397,6 +554,113 @@ export function NoticesPage() {
   );
 }
 
+export function NewsPage() {
+  const q = useSiteState();
+  const { t, L, fmtDate } = useLang();
+  const { theme } = useTheme();
+  const isDark = theme === "dark";
+  useSeo(t("news"), "Latest Bangladesh Scouts and World Scouting news and updates from Mouchak Open Scout Group.");
+  const list = pick(q.records, "news", "date");
+  return (
+    <>
+      <PageHero
+        eyebrow={L({ en: "Bangladesh Scouts & World Scouting", bn: "বাংলাদেশ স্কাউটস ও বিশ্ব স্কাউটিং" })}
+        title={t("news")}
+        description={L({
+          en: "Verified news, official bulletins, training courses and milestones from Bangladesh Scouts and World Scouting.",
+          bn: "বাংলাদেশ স্কাউটস ও বিশ্ব স্কাউটিং-এর যাচাইকৃত সংবাদ, অফিশিয়াল বুলেটিন, প্রশিক্ষণ কোর্স ও গুরুত্বপূর্ণ অর্জনসমূহ।",
+        })}
+      />
+      <Wrap>
+        <Gate q={q}>
+          {list.length ? (
+            <div className="grid gap-6 md:grid-cols-2" data-testid="list-news">
+              {list.map((r, i) => {
+                const img = firstImage(r);
+                return (
+                  <Reveal key={r.id} delay={Math.min(i, 5) * 0.05}>
+                    <article
+                      className={cn(
+                        "flex h-full flex-col overflow-hidden rounded-3xl border bg-card transition duration-300 hover:-translate-y-1 hover:border-scout/60",
+                        !isDark && "shadow-xs hover:shadow-md",
+                      )}
+                      data-testid={`card-news-page-${r.id}`}
+                    >
+                      {img && (
+                        <Link href={`/news/${r.id}`} className="block aspect-[16/9] overflow-hidden">
+                          <img src={img} alt={L(r.title)} loading="lazy" className="h-full w-full object-cover transition duration-500 hover:scale-105" />
+                        </Link>
+                      )}
+                      <div className="flex flex-1 flex-col p-6 md:p-7">
+                        <div className="mb-3 flex flex-wrap items-center gap-3 font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
+                          {r.date && (
+                            <span className="inline-flex items-center gap-1.5">
+                              <CalendarDays className="h-3.5 w-3.5" />
+                              {fmtDate(r.date)}
+                            </span>
+                          )}
+                          {r.location && (
+                            <span className="inline-flex items-center gap-1.5">
+                              <MapPin className="h-3.5 w-3.5" />
+                              {r.location}
+                            </span>
+                          )}
+                          {r.category && (
+                            <span className="rounded-full bg-scout/10 px-2.5 py-0.5 text-[10px] font-semibold text-scout dark:bg-signal/15 dark:text-signal">
+                              {r.category}
+                            </span>
+                          )}
+                        </div>
+                        <Link href={`/news/${r.id}`} className="group">
+                          <h2 className="font-display text-2xl font-bold leading-snug transition group-hover:text-scout dark:group-hover:text-signal">
+                            {L(r.title)}
+                          </h2>
+                        </Link>
+                        {L(r.subtitle) && (
+                          <p className="mt-1.5 text-sm font-semibold text-scout dark:text-signal">{L(r.subtitle)}</p>
+                        )}
+                        {L(r.description) && (
+                          <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{L(r.description)}</p>
+                        )}
+                        <div className="mt-auto flex flex-wrap items-center justify-between gap-3 pt-6">
+                          <Link
+                            href={`/news/${r.id}`}
+                            className="inline-flex items-center gap-1.5 text-sm font-semibold text-scout transition hover:underline dark:text-signal"
+                          >
+                            {t("readMore")}
+                            <ArrowRight className="h-4 w-4" />
+                          </Link>
+                          {r.sourceUrl && (
+                            <a
+                              href={r.sourceUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className={cn(
+                                "inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-bold transition hover:-translate-y-0.5",
+                                isDark ? "bg-signal text-forest" : "bg-scout text-white hover:bg-scout/90",
+                              )}
+                              data-testid={`link-news-page-source-${r.id}`}
+                            >
+                              {t("sourceLink")}
+                              <ExternalLink className="h-3.5 w-3.5" />
+                            </a>
+                          )}
+                        </div>
+                      </div>
+                    </article>
+                  </Reveal>
+                );
+              })}
+            </div>
+          ) : (
+            <EmptyState />
+          )}
+        </Gate>
+      </Wrap>
+    </>
+  );
+}
+
 export function DetailPage({ kind, back, label }: { kind: string; back: string; label: DictKey }) {
   const params = useParams<{ id: string }>();
   const q = useSiteState();
@@ -475,6 +739,8 @@ export function AboutPage() {
 /* ---------- Sections ---------- */
 export function SectionsPage() {
   const { t, L } = useLang();
+  const { theme } = useTheme();
+  const isDark = theme === "dark";
   useSeo(t("sections"), "Cub Scout, Scout and Rover Scout sections of Mouchak Open Scout Group.");
   return (
     <>
@@ -483,7 +749,7 @@ export function SectionsPage() {
         title={t("sections")}
         description={L({ en: "Three sections, one promise. Choose a section to see its people, activities and moments.", bn: "তিনটি শাখা, একটি প্রতিজ্ঞা। শাখা বেছে নিয়ে এর সদস্য, কার্যক্রম ও মুহূর্তগুলো দেখুন।" })}
       />
-      <section className="bg-forest pb-24"><div className="mx-auto max-w-7xl px-5 md:px-8"><SectionCards /></div></section>
+      <section className={cn("pb-24", isDark ? "bg-forest" : "bg-white pt-16")}><div className="mx-auto max-w-7xl px-5 md:px-8"><SectionCards /></div></section>
     </>
   );
 }

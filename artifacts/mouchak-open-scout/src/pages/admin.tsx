@@ -3,7 +3,7 @@ import { Link } from "wouter";
 import { useQueryClient } from "@tanstack/react-query";
 import {
   ArrowDown, ArrowUp, Archive, BookOpen, Camera, CheckCircle2, Compass, Eye, EyeOff, FileText, GalleryHorizontal, ImagePlus, Inbox,
-  KeyRound, LayoutDashboard, Loader2, LogOut, Mail, Medal, Megaphone, Pencil, Plus, RotateCw, Search, Settings2, ShieldAlert, Trash2, Trophy,
+  KeyRound, LayoutDashboard, Loader2, LogOut, Mail, Medal, Megaphone, Newspaper, Pencil, Plus, RotateCw, Search, Settings2, ShieldAlert, Trash2, Trophy,
   Upload, Users, X,
 } from "lucide-react";
 import {
@@ -39,6 +39,7 @@ const KINDS: { kind: RecordKind; label: string; icon: typeof Users }[] = [
   { kind: "gallery", label: "Gallery", icon: GalleryHorizontal },
   { kind: "awards", label: "Awards", icon: Medal },
   { kind: "notices", label: "Notices", icon: Megaphone },
+  { kind: "news", label: "Scout News", icon: Newspaper },
   { kind: "learning", label: "Learning", icon: FileText },
 ];
 const CAT_OPTIONS: Partial<Record<RecordKind, string[]>> = {
@@ -250,7 +251,17 @@ function RecordEditor({ open, onClose, kind, record, nextOrder }: { open: boolea
   const err = create.error || update.error;
   const save = () => {
     const clean = (s?: string) => (s && s.trim() ? s.trim() : undefined);
-    const data: RecordInput = { ...v, category: clean(v.category), slug: clean(v.slug), date: clean(v.date), location: clean(v.location), tenure: clean(v.tenure), ageRange: clean(v.ageRange), sortOrder: Number(v.sortOrder) || 0 };
+    const data: RecordInput = {
+      ...v,
+      category: clean(v.category),
+      slug: clean(v.slug),
+      date: clean(v.date),
+      location: clean(v.location),
+      tenure: clean(v.tenure),
+      ageRange: clean(v.ageRange),
+      sourceUrl: clean(v.sourceUrl),
+      sortOrder: Number(v.sortOrder) || 0,
+    };
     const done = () => { invalidate(); toast({ title: "Saved", description: data.title.en || "Record saved." }); onClose(); };
     if (record) update.mutate({ id: record.id, data }, { onSuccess: done });
     else create.mutate({ data }, { onSuccess: done });
@@ -276,6 +287,19 @@ function RecordEditor({ open, onClose, kind, record, nextOrder }: { open: boolea
             <label><Label>Age range</Label><input className={inp} value={v.ageRange || ""} onChange={(e) => set("ageRange", e.target.value)} data-testid="input-age-range" /></label>
             <label><Label>Sort order</Label><input type="number" className={inp} value={v.sortOrder} onChange={(e) => set("sortOrder", Number(e.target.value))} data-testid="input-sort-order" /></label>
           </div>
+          {(kind === "news" || Boolean(v.sourceUrl)) && (
+            <label className="block">
+              <Label hint="Official article or notice URL">Source link</Label>
+              <input
+                type="url"
+                className={inp}
+                placeholder="https://scouts.gov.bd/..."
+                value={v.sourceUrl || ""}
+                onChange={(e) => set("sourceUrl", e.target.value)}
+                data-testid="input-source-url"
+              />
+            </label>
+          )}
           <label className="flex items-center gap-3 rounded-xl border p-3">
             <input type="checkbox" checked={v.published} onChange={(e) => set("published", e.target.checked)} className="h-4 w-4 accent-[#087a43]" data-testid="checkbox-published" />
             <span className="text-sm font-semibold">{v.published ? "Published - visible on the website" : "Draft - hidden from visitors"}</span>

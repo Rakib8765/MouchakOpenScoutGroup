@@ -21,4 +21,5 @@ export const RecordOrderInputKind = {
   awards: 'awards',
   notices: 'notices',
   learning: 'learning',
+  news: 'news',
 } as const;

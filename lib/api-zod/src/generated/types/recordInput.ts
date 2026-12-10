@@ -21,6 +21,8 @@ export interface RecordInput {
   location?: string;
   tenure?: string;
   ageRange?: string;
+  /** @maxLength 2048 */
+  sourceUrl?: string;
   published: boolean;
   sortOrder: number;
   media: MediaItem[];

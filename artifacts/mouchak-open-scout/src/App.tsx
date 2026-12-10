@@ -8,7 +8,7 @@ import { LangProvider } from '@/lib/i18n';
 import { ThemeProvider } from '@/lib/content';
 import { SiteLayout } from '@/components/site';
 import {
-  AboutPage, ContactPage, DetailPage, HomePage, JoinPage, ListPage, NoticesPage, NotFoundPage, SectionPage, SectionsPage,
+  AboutPage, ContactPage, DetailPage, HomePage, JoinPage, ListPage, NewsPage, NoticesPage, NotFoundPage, SectionPage, SectionsPage,
 } from '@/pages/public';
 import { AdminPage } from '@/pages/admin';
 
@@ -47,6 +47,8 @@ function PublicRoutes() {
           <Route path="/gallery/:id">{() => <DetailPage kind="gallery" back="/gallery" label="gallery" />}</Route>
           <Route path="/notices" component={NoticesPage} />
           <Route path="/notices/:id">{() => <DetailPage kind="notices" back="/notices" label="notices" />}</Route>
+          <Route path="/news" component={NewsPage} />
+          <Route path="/news/:id">{() => <DetailPage kind="news" back="/news" label="news" />}</Route>
           <Route path="/contact" component={ContactPage} />
           <Route path="/join" component={JoinPage} />
           <Route component={NotFoundPage} />
