@@ -2,7 +2,7 @@ import app from "./app";
 import { logger } from "./lib/logger";
 import { initializeSite } from "./lib/seed";
 
-const rawPort = process.env["PORT"];
+const rawPort = process.env["PORT"] ?? "8080";
 
 if (!rawPort) {
   throw new Error(

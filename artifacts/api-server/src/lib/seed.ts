@@ -219,6 +219,7 @@ export async function initializeSite() {
   }
   const [bootstrapped] = await db.select().from(siteSettingsTable).where(eq(siteSettingsTable.id, "admin-bootstrap"));
   if (!bootstrapped) {
+    try {
     // Resolve the authorized connected account without persisting personal
     // account information in source files or logging it.
     const connectors = new ReplitConnectors();
@@ -231,7 +232,8 @@ export async function initializeSite() {
       await tx.insert(siteSettingsTable).values({ id: "admin-bootstrap", data: { configured: true } }).onConflictDoNothing();
     });
     logger.info("Connected account authorized for administrator access");
-  }
-  await ensureScoutNewsSeeded();
+  } catch (error) { logger.warn({ error }, "Gmail not connected; admin-bootstrap not configured, continuing startup"); await db.insert(siteSettingsTable).values({ id: "admin-bootstrap", data: { configured: false } }).onConflictDoNothing(); }
+}
+await ensureScoutNewsSeeded();
   await importSourceAssets();
 }

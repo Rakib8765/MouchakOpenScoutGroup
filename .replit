@@ -1,4 +1,4 @@
-modules = ["nodejs-24", "python-base-3.13"]
+modules = ["nodejs-20", "web", "bash"]
 
 [deployment]
 router = "application"
@@ -20,4 +20,7 @@ path = "scripts/post-merge.sh"
 timeoutMs = 20000
 
 [objectStorage]
-defaultBucketID = "replit-objstore-c4c904b0-4a08-417d-8ba4-813d061e19c4"
+# Object storage: a new bucket must be created in this account (old account bucket removed).
+
+[nix]
+channel = "stable-25_05"
