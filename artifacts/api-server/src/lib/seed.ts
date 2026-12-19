@@ -184,6 +184,30 @@ async function ensureScoutNewsSeeded() {
     }
   }
 }
+async function syncFromSourceSite() {
+  try {
+    const response = await fetch("https://mouchakopenscoutgroup.replit.app/api/site");
+    if (!response.ok) throw new Error(`Source site returned ${response.status}`);
+    const source = GetSiteResponse.parse(await response.json());
+    const records = source.records.map((record) => ({
+      ...record,
+      media: record.media.map((media) => ({
+        ...media,
+        url: media.url.startsWith("/") ? `https://mouchakopenscoutgroup.replit.app${media.url}` : media.url,
+      })),
+    }));
+    await db.transaction(async (tx) => {
+      await tx.insert(siteSettingsTable).values({ id: "main", data: source.settings }).onConflictDoUpdate({ target: siteSettingsTable.id, set: { data: source.settings } });
+      for (const record of records) {
+        await tx.insert(contentRecordsTable).values({ id: record.id, kind: record.kind, data: record, published: record.published, sortOrder: record.sortOrder, createdAt: new Date(record.createdAt) }).onConflictDoUpdate({ target: contentRecordsTable.id, set: { kind: record.kind, data: record, published: record.published, sortOrder: record.sortOrder } });
+      }
+    });
+    logger.info({ records: records.length }, "Synced content from source site");
+  } catch (error) {
+    logger.warn({ error }, "Source site sync failed, keeping existing content");
+  }
+}
+
 export async function initializeSite() {
   const [existing] = await db.select().from(siteSettingsTable).where(eq(siteSettingsTable.id, "main"));
   if (!existing) {
@@ -234,6 +258,7 @@ export async function initializeSite() {
     logger.info("Connected account authorized for administrator access");
   } catch (error) { logger.warn({ error }, "Gmail not connected; admin-bootstrap not configured, continuing startup"); await db.insert(siteSettingsTable).values({ id: "admin-bootstrap", data: { configured: false } }).onConflictDoNothing(); }
 }
+await syncFromSourceSite();
 await ensureScoutNewsSeeded();
   await importSourceAssets();
 }
