@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { ReplitConnectors } from "@replit/connectors-sdk";
 import { db, contentRecordsTable, siteSettingsTable, adminAccessTable } from "@workspace/db";
-import { eq } from "drizzle-orm";
+import { and, eq, ne, notInArray } from "drizzle-orm";
 import { GetSiteResponse } from "@workspace/api-zod";
 import seed from "../data/site-seed.json";
 import { logger } from "./logger";
@@ -202,6 +202,7 @@ async function syncFromSourceSite() {
         await tx.insert(contentRecordsTable).values({ id: record.id, kind: record.kind, data: record, published: record.published, sortOrder: record.sortOrder, createdAt: new Date(record.createdAt) }).onConflictDoUpdate({ target: contentRecordsTable.id, set: { kind: record.kind, data: record, published: record.published, sortOrder: record.sortOrder } });
       }
     });
+    await db.delete(contentRecordsTable).where(and(ne(contentRecordsTable.kind, "news"), notInArray(contentRecordsTable.id, records.map((record) => record.id))));   
     logger.info({ records: records.length }, "Synced content from source site");
   } catch (error) {
     logger.warn({ error }, "Source site sync failed, keeping existing content");
